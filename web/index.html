@@ -30,7 +30,7 @@
   <meta name="twitter:description" content="Estación modular de producción musical asistida por IA. 16 voces, Trackpad FX, Record Studio y bases. 0 €, sin configuración complicada.">
   <meta name="twitter:image" content="https://manu-alvarez.github.io/FoZ-SoundPro/icons/icon-512.png">
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=1.5.1">
 </head>
 <body class="studio-app">
 
@@ -901,21 +901,21 @@
   <script src="js/breaks.js"></script>
   <script src="js/project-manager.js"></script>
   <script src="js/sequencer.js"></script>
-  <script src="js/sampler.js"></script>
+  <script src="js/sampler.js?v=1.5.1"></script>
   <script src="js/trackpad.js"></script>
   <script src="js/pads.js"></script>
   <script src="js/base-library.js"></script>
   <script src="js/rec-studio.js"></script>
   <script src="js/ai-assistant.js"></script>
-  <script src="js/clip-looper.js"></script>
-  <script src="js/sound-library.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/clip-looper.js?v=1.5.1"></script>
+  <script src="js/sound-library.js?v=1.5.1"></script>
+  <script src="js/app.js?v=1.5.1"></script>
 
   <!-- Service Worker para soporte offline PWA -->
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(err => {
+        navigator.serviceWorker.register('sw.js?v=1.5.1', {updateViaCache:'none'}).catch(err => {
           console.log('Service Worker omitido en este entorno:', err.message);
         });
       });

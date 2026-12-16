@@ -42,7 +42,7 @@ window.fozSoundLibrary = {
       }
     } catch { /* The personal bank is still available. */ }
     try {
-      const response=await fetch("./sounds/sample-bank.json");
+      const response=await fetch("./sounds/sample-bank.json?v=1.5.1");
       if(response.ok) for(const entry of await response.json()) builtin.push({...entry,key:entry.file});
     } catch { /* Core factory kits stay available. */ }
     try { await this.refreshLocal(); } catch { /* Read-only factory bank. */ }

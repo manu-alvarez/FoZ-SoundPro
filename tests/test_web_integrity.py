@@ -9,6 +9,7 @@ enlaces rotos ni dependencias críticas externas (CDN) para el modo offline.
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -30,7 +31,7 @@ def verify_web_distribution() -> list[str]:
       if css_href.startswith("http://") or css_href.startswith("https://"):
         errors.append(f"Dependencia externa no permitida para modo offline en index.html: {css_href}")
       else:
-        css_file = WEB_DIR / css_href
+        css_file = WEB_DIR / urlsplit(css_href).path
         if not css_file.exists():
           errors.append(f"Archivo CSS no encontrado: {css_href}")
 
@@ -40,7 +41,7 @@ def verify_web_distribution() -> list[str]:
       if js_src.startswith("http://") or js_src.startswith("https://"):
         errors.append(f"Dependencia externa no permitida para modo offline en index.html: {js_src}")
       else:
-        js_file = WEB_DIR / js_src
+        js_file = WEB_DIR / urlsplit(js_src).path
         if not js_file.exists():
           errors.append(f"Archivo JS no encontrado: {js_src}")
 
@@ -60,6 +61,10 @@ def verify_web_distribution() -> list[str]:
       sw_content = sw_file.read_text(encoding="utf-8")
       if '"./index.html"' not in sw_content:
         errors.append("web/sw.js debe cachear rutas relativas ('./index.html') para subrutas de GitHub Pages.")
+
+      for asset in css_matches + js_matches:
+        if urlsplit(asset).query and f'"./{asset}"' not in sw_content:
+          errors.append(f"Recurso versionado sin precaché: {asset}")
 
     # 4. Comprobar Workflow de GitHub Pages
     workflow_file = PROJECT_ROOT / ".github" / "workflows" / "deploy.yml"

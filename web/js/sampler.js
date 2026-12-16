@@ -37,7 +37,7 @@ class FoZSampler {
 
   async getCatalog() {
     if (!this.catalogPromise) {
-      this.catalogPromise = fetch("./sounds/kits.json").then(response => {
+      this.catalogPromise = fetch("./sounds/kits.json?v=1.5.1").then(response => {
         if (!response.ok) throw new Error("Biblioteca de sonidos no disponible.");
         return response.json();
       }).then(catalog => this.catalog = catalog).catch(err => {
