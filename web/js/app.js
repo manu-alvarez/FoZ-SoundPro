@@ -314,6 +314,17 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   if (recordedKit && kitStatus) {
     recordedKit.value = sampler.kitId;
+    sampler.getCatalog().then(catalog => {
+      const current = sampler.kitId;
+      const kits = document.createElement("optgroup");
+      kits.label = "Kits grabados";
+      for (const [id, kit] of Object.entries(catalog)) {
+        kits.append(new Option(kit.label, id));
+      }
+      recordedKit.replaceChildren(kits, new Option("FoZ Classic · Síntesis", "synth"));
+      recordedKit.value = Object.hasOwn(catalog, current) || current === "synth" ? current : "tr808";
+      if (recordedKit.value !== current && !sampler.kitLoaded) sampler.kitId = recordedKit.value;
+    }).catch(() => { /* Keep the fallback kit menu available. */ });
     window.addEventListener("foz-recorded-kit-ready", showRecordedKit);
     window.addEventListener("foz-recorded-kit-unavailable", () => {
       kitStatus.textContent = "No se pudo cargar el kit. Suena FoZ Classic.";

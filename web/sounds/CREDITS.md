@@ -31,3 +31,7 @@ Procesado FoZ: mono, PCM 16 bits / 44,1 kHz, máximo 1,5 s con fundido final cua
 ## Banco ampliado
 
 [sample-bank.json](sample-bank.json) lleva el enlace al archivo de origen fijado y la licencia CC0 de cada entrada nueva. Grabaciones TR-808 de Michael Fischer y grabaciones de la Versilian Community Sample Library. Se limitó la cola de cada toma cuando fue necesario y se comprimieron copias de distribución a MP3 de 128 kbps (mono) o 192 kbps (estéreo para melódicos). Los archivos de origen conservan su formato sin pérdidas en sus respectivas colecciones. Los loops son arreglos originales de FoZ generados localmente a partir de los kits, sin fragmentos de canciones.
+
+## Kits de interpretación
+
+`kits.json` combina voces de las grabaciones anteriores con tomas VCSL CC0 adicionales de batería, cajón, percusión latina, piano acústico/FM y Clavisynth. Las muestras se cargan al seleccionar el kit, no al abrir la página. Cada original está identificado en `sample-bank.json` o en la tabla superior; las últimas copias MP3 conservan colas de hasta 1,8 s (percusión) o 2,8 s (melódicos).

@@ -43,7 +43,15 @@ Las grabaciones se sirven desde la propia app, sin API ni streaming externo. Una
 
 ## Breaks y Looper
 
-Tres patrones originales editables de 32 pasos: **Breakbeat** (132 BPM), **Jungle** (168 BPM) y **Drum & Bass** (174 BPM). En **Looper**, las mismas secuencias se convierten en loops de percusión de dos compases con el kit acústico, sin usar fragmentos de canciones. Puedes mezclar cuatro pistas con clips de esa biblioteca, archivos importados y la última toma de Voz. Cada pista tiene longitud, volumen y mute; el transporte y el render WAV incluyen los clips. El ajuste a tempo cambia la afinación y no hace estirado independiente. Los clips se guardan por proyecto en IndexedDB, no dentro de los .foz.
+Tres patrones originales editables de 32 pasos: **Breakbeat** (132 BPM), **Jungle** (168 BPM) y **Drum & Bass** (174 BPM). En **Looper**, las mismas secuencias se convierten en loops de percusión de dos compases con el kit acústico, sin usar fragmentos de canciones. Puedes mezclar clips de esa biblioteca, archivos importados y la última toma de Voz. Cada pista tiene longitud, volumen y mute; el transporte y el render WAV incluyen los clips. El ajuste a tempo cambia la afinación y no hace estirado independiente. Los clips se guardan por proyecto en IndexedDB, no dentro de los .foz.
+
+## Kits y grabaciones v1.5
+
+El selector **Sonidos** contiene **15 kits**, incluido el motor clásico sintetizado. La biblioteca suma **129 grabaciones distintas**: baterías acústicas y electrónicas, percusión, instrumentos tonales y efectos. Las grabaciones nuevas proceden de Versilian Community Sample Library (CC0) y se cargan cuando las necesitas. Los créditos están en [web/sounds/CREDITS.md](web/sounds/CREDITS.md).
+
+## Looper en vivo v1.5
+
+En **Looper**, elige una de las **12 pistas**. Pulsa **Grabar** y vuelve a pulsar para cerrar y reproducir el loop, o mantén pulsado y suelta. Autoriza el micrófono la primera vez. Si el transporte ya está en marcha, la toma entra al siguiente compás; si está parado, arranca al cerrar la toma. El micrófono no se monitoriza y las tomas quedan en el navegador. Puedes regrabar sobre una pista (la toma anterior no se reemplaza si la grabación falla), silenciarla o quitar el clip. También puedes importar audio o cargar un loop de fábrica. El WAV incluye las pistas activas; `.foz` no transporta los audios.
 
 ## Biblioteca y Looper v1.4
 

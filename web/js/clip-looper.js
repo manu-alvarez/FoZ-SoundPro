@@ -1,9 +1,9 @@
-/* Four clip decks. Every repeat uses the same step times as the sequencer. */
+/* Twelve clip decks. Every repeat uses the same step times as the sequencer. */
 class FoZClipLooper {
   constructor() {
     this.project = null;
     this.generation = 0;
-    this.slots = Array(4).fill(null);
+    this.slots = Array(12).fill(null);
     this.voices = new Map();
     this.recordings = new Map();
     this.libraryAudio = new Map();
@@ -38,11 +38,12 @@ class FoZClipLooper {
     });
   }
   setProject(project) {
+    this.cancelCapture();
     this.stop();
     this.project = project;
     const cutter=document.getElementById("loop-slicer");
     if(cutter) cutter.hidden=true;
-    this.slots = Array(4).fill(null);
+    this.slots = Array(12).fill(null);
     const generation = ++this.generation;
     this.ready = this.load(project.id).then(stored => {
       if (generation !== this.generation) return;
@@ -82,6 +83,139 @@ class FoZClipLooper {
       this.say("Clips guardados en este navegador.");
     } catch { this.say("Sin espacio o permiso de almacenamiento: los cambios quedan solo en esta sesión."); }
     this.render();
+  }
+  cancelCapture() {
+    const take=this.capture;
+    if (!take) return;
+    this.capture=null;
+    clearTimeout(take.timer);
+    if (take.recorder?.state==="recording") take.recorder.stop();
+    take.stream?.getTracks().forEach(track=>track.stop());
+  }
+  updateRecordButtons() {
+    document.querySelectorAll("[data-loop-rec]").forEach(button=>{
+      const take=this.capture, active=take?.index===Number(button.dataset.loopRec);
+      button.disabled=Boolean(take && (!active || take.finishing));
+      button.setAttribute("aria-pressed",String(Boolean(active)));
+      button.textContent=active ? (take.finishing ? "Guardando…" : take.recorder ? "■ Cerrar loop" : "Micrófono…") :
+        (this.slots[Number(button.dataset.loopRec)] ? "● Regrabar" : "● Grabar");
+    });
+  }
+  finishCapture() {
+    const take=this.capture;
+    if (!take || take.finishing) return;
+    if (!take.recorder) {
+      this.cancelCapture();
+      this.updateRecordButtons();
+      this.say("Grabación cancelada.");
+      return;
+    }
+    take.finishing=true;
+    clearTimeout(take.timer);
+    this.updateRecordButtons();
+    take.recorder.stop();
+  }
+  async startCapture(index) {
+    if (this.capture) return;
+    if (typeof MediaRecorder!=="function" || !navigator.mediaDevices?.getUserMedia) {
+      this.say("Grabación no disponible: abre FoZ por HTTPS en un navegador con micrófono.");
+      return;
+    }
+    const take={index,project:this.project,chunks:[],finishing:false};
+    this.capture=take;
+    this.updateRecordButtons();
+    this.stopPreview();
+    this.say("Abriendo micrófono…");
+    const audio=window.fozAudioEngine;
+    try {
+      const wake=audio.init().then(()=>null,error=>error);
+      const mic=navigator.mediaDevices.getUserMedia({audio:{channelCount:{ideal:1},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      const stream=await mic;
+      take.stream=stream;
+      if (this.capture!==take) { stream.getTracks().forEach(track=>track.stop()); return; }
+      const audioError=await wake;
+      if(audioError) throw audioError;
+      if (this.capture!==take) return;
+      const recorder=take.recorder=new MediaRecorder(stream);
+      recorder.ondataavailable=event=>{ if(event.data.size) take.chunks.push(event.data); };
+      recorder.onerror=()=>{
+        if(this.capture!==take) return;
+        this.cancelCapture();
+        this.updateRecordButtons();
+        this.say("Falló la grabación. La toma anterior sigue en su pista.");
+      };
+      recorder.onstop=async ()=>{
+        stream.getTracks().forEach(track=>track.stop());
+        clearTimeout(take.timer);
+        if(this.capture!==take) return;
+        take.finishing=true;
+        this.updateRecordButtons();
+        try {
+          const file=new Blob(take.chunks,{type:recorder.mimeType || take.chunks[0]?.type});
+          const elapsed=(performance.now()-take.started)/1000;
+          const barSeconds=240/(take.project.bpm || 90);
+          const bars=[1,2,4,8].reduce((best,n)=>Math.abs(n-elapsed/barSeconds)<Math.abs(best-elapsed/barSeconds) ? n : best,1);
+          await this.replace(index,file,"Toma de micrófono · "+(index+1),bars);
+          if(this.capture!==take) return;
+          const seq=window.fozSequencer;
+          if(seq?.isPlaying) this.slots[index].barOffset=this.bar;
+          if(seq && !seq.isPlaying) await seq.start();
+        } catch(e) {
+          if(this.capture===take) this.say(e.message || "No se pudo grabar la toma.");
+        } finally {
+          if(this.capture===take) { this.capture=null; this.updateRecordButtons(); }
+        }
+      };
+      take.started=performance.now();
+      recorder.start();
+      take.timer=setTimeout(()=>{if(this.capture===take)this.finishCapture();},30000);
+      this.updateRecordButtons();
+      this.say("Grabando pista "+(index+1)+" · Usa auriculares para no grabar los altavoces.");
+    } catch(e) {
+      if(this.capture!==take) return;
+      this.cancelCapture();
+      this.updateRecordButtons();
+      this.say(e.name==="NotAllowedError" ? "Activa el permiso de micrófono y vuelve a pulsar Grabar." :
+        "No se pudo abrir el micrófono. La toma anterior no se ha cambiado.");
+    }
+  }
+  recordButton(index) {
+    const button=document.createElement("button");
+    button.type="button"; button.className="btn-action";
+    button.dataset.loopRec=String(index);
+    button.style.touchAction="manipulation";
+    let gesture=null, skipClick=false;
+    button.addEventListener("pointerdown",event=>{
+      if(event.button!==0) return;
+      skipClick=false;
+      if(this.capture) return;
+      gesture={id:event.pointerId,started:false};
+      const current=gesture;
+      current.timer=setTimeout(()=>{
+        if(gesture!==current) return;
+        current.started=true;
+        void this.startCapture(index);
+      },260);
+      button.setPointerCapture?.(event.pointerId);
+    });
+    const release=(event,cancelled)=>{
+      if(!gesture || gesture.id!==event.pointerId) return;
+      const held=gesture.started;
+      clearTimeout(gesture.timer); gesture=null;
+      if(held) {
+        skipClick=true;
+        if(this.capture?.index===index) cancelled ? (this.cancelCapture(),this.updateRecordButtons(),this.say("Grabación cancelada.")) : this.finishCapture();
+      }
+    };
+    button.addEventListener("pointerup",event=>release(event,false));
+    button.addEventListener("pointercancel",event=>release(event,true));
+    button.addEventListener("contextmenu",event=>event.preventDefault());
+    button.onclick=event=>{
+      if(skipClick && event.detail!==0) { skipClick=false; return; }
+      if(this.capture?.index===index) this.finishCapture();
+      else if(!this.capture) void this.startCapture(index);
+    };
+    return button;
   }
   async factory(id) {
     if (!this.libraryAudio.has(id)) {
@@ -171,7 +305,7 @@ class FoZClipLooper {
   scheduleBar(at, bpm, audio) {
     const bar = this.bar++;
     this.slots.forEach((clip,i) => {
-      if (clip && bar % clip.bars === 0) {
+      if (clip && (bar - (clip.barOffset || 0)) % clip.bars === 0) {
         const source = this.makeVoice(audio.ctx,audio.masterCompressor,clip,at,bpm);
         if (!source) return;
         const active = this.voices.get(i) || new Set();
@@ -189,7 +323,7 @@ class FoZClipLooper {
     }
     this.voices.delete(i);
   }
-  stop() { this.voices.forEach((_,i) => this.halt(i)); this.stopPreview(); this.bar = 0; }
+  stop() { this.voices.forEach((_,i) => this.halt(i)); this.stopPreview(); this.bar = 0; this.slots.forEach(clip=>{if(clip)delete clip.barOffset;}); }
   renderOffline(ctx, destination, duration, bpm) {
     this.slots.forEach(clip => {
       if (!clip?.buffer || clip.muted) return;
@@ -305,10 +439,10 @@ class FoZClipLooper {
       const project=this.project;
       try {
         await this.ready;
-        const slot=this.slots.findIndex(clip=>!clip);
-        if(slot<0) throw new Error("Las cuatro pistas están ocupadas. Libera una o elige qué pista sustituir.");
+        const slot=this.slots.findIndex((clip,i)=>!clip && this.capture?.index!==i);
+        if(slot<0) throw new Error("Las doce pistas están ocupadas. Libera una o elige qué pista sustituir.");
         const pack=await this.factory(choices.value);
-        if(project!==this.project || this.slots[slot]) throw new Error("Cambió la pista libre. Vuelve a elegir.");
+        if(project!==this.project || this.slots[slot] || this.capture?.index===slot) throw new Error("Cambió la pista libre. Vuelve a elegir.");
         this.stopPreview();
         await this.replace(slot,pack.file,pack.name,pack.bars);
       } catch(e) { this.say(e.message); }
@@ -320,13 +454,13 @@ class FoZClipLooper {
     const host = document.getElementById("looper-decks");
     if (!host) return;
     host.replaceChildren();
-    for (let i=0;i<4;i++) {
+    for (let i=0;i<this.slots.length;i++) {
       const clip = this.slots[i];
       const row = document.createElement("fieldset");
       row.className = "loop-deck";
       const head = document.createElement("legend");
       head.textContent = "Pista " + (i+1) + " · " + (clip?.name || "vacía");
-      row.append(head);
+      row.append(head,this.recordButton(i));
       const add = (title,action) => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -391,6 +525,7 @@ class FoZClipLooper {
       }
       host.append(row);
     }
+    this.updateRecordButtons();
   }
 }
 window.fozClipLooper = new FoZClipLooper();

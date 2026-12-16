@@ -369,5 +369,390 @@
     "file": "bank/053.mp3",
     "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Hard%20Mallets/Vibes_hard_C5_v2_rr1_Main.wav",
     "license": "CC0-1.0"
+  },
+  {
+    "name": "Bombo contundente",
+    "group": "Batería · Estudio y breaks",
+    "file": "bank/055.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v7_rr1_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja profunda",
+    "group": "Batería · Estudio y breaks",
+    "file": "bank/056.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitSN_v7_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja break",
+    "group": "Batería · Estudio y breaks",
+    "file": "bank/057.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_HitSN_v4_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja ghost",
+    "group": "Batería · Estudio y breaks",
+    "file": "bank/058.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_taps_v4_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja rimshot",
+    "group": "Batería · Estudio y breaks",
+    "file": "bank/059.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%203/Snare4_rimshot_v4_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja seca",
+    "group": "Batería · Estudio y breaks",
+    "file": "bank/060.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%203/Snare4_HitSN_v4_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Baqueta caja seca",
+    "group": "Batería · Estudio y breaks",
+    "file": "bank/062.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_stick_v1_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Redoble estudio",
+    "group": "Batería · Estudio y breaks",
+    "file": "bank/063.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_rollSN_v4_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Cajón golpe 1 fuerte",
+    "group": "Percusión · Cajón y madera",
+    "file": "bank/064.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit1_f_rr1.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Cajón golpe 2 fuerte",
+    "group": "Percusión · Cajón y madera",
+    "file": "bank/065.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_f_rr1.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Cajón golpe 3 fuerte",
+    "group": "Percusión · Cajón y madera",
+    "file": "bank/066.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit3_f_rr1.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Cajón golpe 2 suave",
+    "group": "Percusión · Cajón y madera",
+    "file": "bank/067.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_pp_rr1.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Claves graves",
+    "group": "Percusión · Cajón y madera",
+    "file": "bank/068.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claves/Claves1_Hit_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Claves agudas",
+    "group": "Percusión · Cajón y madera",
+    "file": "bank/069.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claves/Claves2_Hit_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Güiro largo",
+    "group": "Percusión · Cajón y madera",
+    "file": "bank/070.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Guiro/Guiro_Med_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Güiro rápido",
+    "group": "Percusión · Cajón y madera",
+    "file": "bank/071.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Guiro/Guiro_Fast_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Cencerro doble",
+    "group": "Percusión · Cajón y madera",
+    "file": "bank/072.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cowbells/Cowbell2_Double_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Shaker doble",
+    "group": "Percusión · Cajón y madera",
+    "file": "bank/073.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Shaker%2C%20Small/Mid_ShakerDouble_Down_rr1.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bongó agudo apagado",
+    "group": "Percusión · Tambores latinos",
+    "file": "bank/074.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bongos/BongoH_HitMuted1_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bongó grave redoble",
+    "group": "Percusión · Tambores latinos",
+    "file": "bank/075.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bongos/BongoL_Roll_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bongó agudo redoble",
+    "group": "Percusión · Tambores latinos",
+    "file": "bank/076.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bongos/BongoH_Roll_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Tumba abierta",
+    "group": "Percusión · Tambores latinos",
+    "file": "bank/077.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v4_rr1_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Quinto slap",
+    "group": "Percusión · Tambores latinos",
+    "file": "bank/078.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Quinto_HitFM1_v2_rr1_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Conga suave",
+    "group": "Percusión · Tambores latinos",
+    "file": "bank/079.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v1_rr1_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Cencerro abierto",
+    "group": "Percusión · Tambores latinos",
+    "file": "bank/080.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cowbells/Cowbell2_Normal_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Pandereta redoble",
+    "group": "Percusión · Tambores latinos",
+    "file": "bank/081.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tambourine%201/Tamb1_Roll_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Shaker textura",
+    "group": "Percusión · Tambores latinos",
+    "file": "bank/082.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Shaker%2C%20Small/Mid_Shaker_Roll_Fast_rr1.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Triángulo apagado",
+    "group": "Percusión · Tambores latinos",
+    "file": "bank/083.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Triangles/Triangle1_HitFM_v1_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai D2",
+    "group": "Melódicos · Estudio",
+    "file": "bank/084.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_D2_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai E2",
+    "group": "Melódicos · Estudio",
+    "file": "bank/085.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_E2_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai D3",
+    "group": "Melódicos · Estudio",
+    "file": "bank/086.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_D3_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai E3",
+    "group": "Melódicos · Estudio",
+    "file": "bank/087.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_E3_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai G#3",
+    "group": "Melódicos · Estudio",
+    "file": "bank/088.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_G%233_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai D4",
+    "group": "Melódicos · Estudio",
+    "file": "bank/089.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_D4_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai E4",
+    "group": "Melódicos · Estudio",
+    "file": "bank/090.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_E4_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai G#4",
+    "group": "Melódicos · Estudio",
+    "file": "bank/091.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_G%234_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM E2",
+    "group": "Melódicos · Estudio",
+    "file": "bank/092.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_E2_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM E3",
+    "group": "Melódicos · Estudio",
+    "file": "bank/093.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_E3_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM E4",
+    "group": "Melódicos · Estudio",
+    "file": "bank/094.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_E4_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM E5",
+    "group": "Melódicos · Estudio",
+    "file": "bank/095.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_E5_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM G#2",
+    "group": "Melódicos · Estudio",
+    "file": "bank/096.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_G%232_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM G#3",
+    "group": "Melódicos · Estudio",
+    "file": "bank/097.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_G%233_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM G#4",
+    "group": "Melódicos · Estudio",
+    "file": "bank/098.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_G%234_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM G#5",
+    "group": "Melódicos · Estudio",
+    "file": "bank/099.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_G%235_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth C2",
+    "group": "Melódicos · Estudio",
+    "file": "bank/100.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_C2_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth E2",
+    "group": "Melódicos · Estudio",
+    "file": "bank/101.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_E2_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth G#2",
+    "group": "Melódicos · Estudio",
+    "file": "bank/102.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_G%232_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth C3",
+    "group": "Melódicos · Estudio",
+    "file": "bank/103.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_C3_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth E3",
+    "group": "Melódicos · Estudio",
+    "file": "bank/104.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_E3_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth G#3",
+    "group": "Melódicos · Estudio",
+    "file": "bank/105.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_G%233_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth C4",
+    "group": "Melódicos · Estudio",
+    "file": "bank/106.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_C4_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth E4",
+    "group": "Melódicos · Estudio",
+    "file": "bank/107.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_E4_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth G#4",
+    "group": "Melódicos · Estudio",
+    "file": "bank/108.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_G%234_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth C5",
+    "group": "Melódicos · Estudio",
+    "file": "bank/109.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_C5_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Clavisynth E5",
+    "group": "Melódicos · Estudio",
+    "file": "bank/110.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/Clavisynth/Clavisynth_E5_vl2.wav",
+    "license": "CC0-1.0"
   }
 ]
