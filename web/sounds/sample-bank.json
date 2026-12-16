@@ -1,0 +1,373 @@
+[
+  {
+    "name": "Bombo TR-808 1",
+    "group": "808 · Variaciones",
+    "file": "bank/001.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/bd8/BD0000.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bombo TR-808 2",
+    "group": "808 · Variaciones",
+    "file": "bank/002.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/bd8/BD0075.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bombo TR-808 3",
+    "group": "808 · Variaciones",
+    "file": "bank/003.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/bd8/BD2500.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bombo TR-808 4",
+    "group": "808 · Variaciones",
+    "file": "bank/004.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/bd8/BD2525.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bombo TR-808 5",
+    "group": "808 · Variaciones",
+    "file": "bank/005.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/bd8/BD2575.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bombo TR-808 6",
+    "group": "808 · Variaciones",
+    "file": "bank/006.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/bd8/BD5000.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bombo TR-808 7",
+    "group": "808 · Variaciones",
+    "file": "bank/007.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/bd8/BD7500.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bombo TR-808 8",
+    "group": "808 · Variaciones",
+    "file": "bank/008.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/bd8/BD7575.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja TR-808 1",
+    "group": "808 · Variaciones",
+    "file": "bank/009.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/sd8/SD0000.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja TR-808 2",
+    "group": "808 · Variaciones",
+    "file": "bank/010.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/sd8/SD0075.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja TR-808 3",
+    "group": "808 · Variaciones",
+    "file": "bank/011.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/sd8/SD2510.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja TR-808 4",
+    "group": "808 · Variaciones",
+    "file": "bank/012.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/sd8/SD2550.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja TR-808 5",
+    "group": "808 · Variaciones",
+    "file": "bank/013.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/sd8/SD5010.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja TR-808 6",
+    "group": "808 · Variaciones",
+    "file": "bank/014.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/sd8/SD5075.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja TR-808 7",
+    "group": "808 · Variaciones",
+    "file": "bank/015.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/sd8/SD7550.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Hi-hat abierto TR-808 1",
+    "group": "808 · Variaciones",
+    "file": "bank/016.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/oh8/OH00.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Hi-hat abierto TR-808 2",
+    "group": "808 · Variaciones",
+    "file": "bank/017.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/oh8/OH25.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Hi-hat abierto TR-808 3",
+    "group": "808 · Variaciones",
+    "file": "bank/018.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/oh8/OH75.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Platillo TR-808 1",
+    "group": "808 · Variaciones",
+    "file": "bank/019.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/cy8/CY0000.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Platillo TR-808 2",
+    "group": "808 · Variaciones",
+    "file": "bank/020.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/cy8/CY2575.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Platillo TR-808 3",
+    "group": "808 · Variaciones",
+    "file": "bank/021.mp3",
+    "source": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/85fbecf1bec32553395625ea659e2a56dfd7c0e1/cy8/CY7575.WAV",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bombo redondo",
+    "group": "Batería acústica",
+    "file": "bank/022.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v3_rr1_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bombo suave",
+    "group": "Batería acústica",
+    "file": "bank/023.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v2_rr2_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja madera",
+    "group": "Batería acústica",
+    "file": "bank/024.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v5_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja con bordonera",
+    "group": "Batería acústica",
+    "file": "bank/025.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_HitSN_v5_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Caja ligera",
+    "group": "Batería acústica",
+    "file": "bank/026.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%203/Snare4_HitSN_v2_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Golpe lateral",
+    "group": "Batería acústica",
+    "file": "bank/027.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_Xstick_v2_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Redoble de caja",
+    "group": "Batería acústica",
+    "file": "bank/028.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%203/Snare4_rollSN_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Hi-hat corto",
+    "group": "Batería acústica",
+    "file": "bank/029.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitC_v2_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Hi-hat suelto",
+    "group": "Batería acústica",
+    "file": "bank/030.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitLoose_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Crash brillante",
+    "group": "Batería acústica",
+    "file": "bank/031.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Clash%20Cymbals%201/cymbal_crash1_ff2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bongó agudo",
+    "group": "Percusión latina y texturas",
+    "file": "bank/032.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bongos/BongoH_Hit1_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bongó grave",
+    "group": "Percusión latina y texturas",
+    "file": "bank/033.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bongos/BongoL_Hit1_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Bongó apagado",
+    "group": "Percusión latina y texturas",
+    "file": "bank/034.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bongos/BongoL_HitMuted2_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Conga abierta",
+    "group": "Percusión latina y texturas",
+    "file": "bank/035.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v3_rr1_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Conga slap",
+    "group": "Percusión latina y texturas",
+    "file": "bank/036.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Conga_HitFM_v2_rr1_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Quinto",
+    "group": "Percusión latina y texturas",
+    "file": "bank/037.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Quinto_HitN_v2_rr1_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Tumba grave",
+    "group": "Percusión latina y texturas",
+    "file": "bank/038.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v3_rr1_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Pandereta",
+    "group": "Percusión latina y texturas",
+    "file": "bank/039.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tambourine%201/Tamb1_Hit_v2_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Shaker seco",
+    "group": "Percusión latina y texturas",
+    "file": "bank/040.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Shaker%2C%20Small/Mid_Shaker_Slap_rr1.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Cencerro apagado",
+    "group": "Percusión latina y texturas",
+    "file": "bank/041.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cowbells/Cowbell1_Muted_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Metal golpeado",
+    "group": "Percusión latina y texturas",
+    "file": "bank/042.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Brake%20Drum/BrakeDrum1_Hammer_v3_rr1_Mid.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Tambor de madera",
+    "group": "Percusión latina y texturas",
+    "file": "bank/043.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Slit%20Drum/LogDrumLo_MedM_v3_rr1_Sum.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai C3",
+    "group": "Melódicos · Teclas y láminas",
+    "file": "bank/044.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_C3_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai C4",
+    "group": "Melódicos · Teclas y láminas",
+    "file": "bank/045.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_C4_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano Kawai C5",
+    "group": "Melódicos · Teclas y láminas",
+    "file": "bank/046.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_C5_v3_rr1_Player.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM C3",
+    "group": "Melódicos · Teclas y láminas",
+    "file": "bank/047.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_C3_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM C4",
+    "group": "Melódicos · Teclas y láminas",
+    "file": "bank/048.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_C4_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Piano FM C5",
+    "group": "Melódicos · Teclas y láminas",
+    "file": "bank/049.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Electrophones/TX81Z/FM%20Piano/FMPiano_C5_vl2.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Marimba C2",
+    "group": "Melódicos · Teclas y láminas",
+    "file": "bank/050.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C2_med_01.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Marimba C4",
+    "group": "Melódicos · Teclas y láminas",
+    "file": "bank/051.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C4_med_01.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Vibráfono C3",
+    "group": "Melódicos · Teclas y láminas",
+    "file": "bank/052.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Hard%20Mallets/Vibes_hard_C3_v2_rr1_Main.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "Vibráfono C5",
+    "group": "Melódicos · Teclas y láminas",
+    "file": "bank/053.mp3",
+    "source": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Hard%20Mallets/Vibes_hard_C5_v2_rr1_Main.wav",
+    "license": "CC0-1.0"
+  }
+]

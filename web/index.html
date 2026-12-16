@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FoZ SoundPro — Beatmaker AI Studio v1.3</title>
+  <title>FoZ SoundPro — Beatmaker AI Studio v1.4</title>
   <meta name="description" content="Estación modular de producción musical digital asistida por IA para Rap, Hip Hop, Trap y música electrónica. Kit de 16 voces, Trackpad FX, grabación con beat y bases importadas.">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0a0b10">
@@ -225,13 +225,27 @@
             </select>
             <small id="recorded-kit-status" role="status">El kit se carga al activar el audio.</small>
           </div>
-          <details class="recorded-kit-picker">
-            <summary>Biblioteca de muestras · asignar un sonido</summary>
-            <label for="library-sample">Muestra</label>
-            <select id="library-sample"></select>
-            <label for="library-track">Pista</label>
-            <select id="library-track"></select>
-            <button type="button" class="btn-action" id="library-assign">Asignar y escuchar</button>
+          <details class="sound-drawer" open>
+            <summary>Biblioteca de muestras</summary>
+            <div class="recorded-kit-picker sound-search">
+              <label for="library-search">Buscar</label>
+              <input id="library-search" type="search" placeholder="Bombo, piano, conga…">
+              <label for="library-group">Colección</label>
+              <select id="library-group"></select>
+              <small id="library-count" role="status">Abriendo biblioteca…</small>
+            </div>
+            <div class="recorded-kit-picker">
+              <label for="library-sample">Muestra</label>
+              <select id="library-sample"></select>
+              <button type="button" class="btn-action" id="library-audition" disabled>▶ Escuchar</button>
+              <button type="button" class="btn-action" id="library-stop">■ Parar</button>
+              <label for="library-track">Pista</label>
+              <select id="library-track"></select>
+              <button type="button" class="btn-action" id="library-assign" disabled>Asignar y escuchar</button>
+              <input type="file" id="library-import" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac" multiple hidden>
+              <button type="button" class="btn-action" id="library-import-button">Añadir mis sonidos</button>
+              <button type="button" class="btn-action" id="library-remove" hidden>Retirar de Mis sonidos</button>
+            </div>
           </details>
           <!-- Barra de Presets Rápidos (inyectada por JS: 8 kits v1.1) -->
           <div class="preset-quick-bar" id="preset-quick-bar"></div>
@@ -601,11 +615,26 @@
           </div>
         </div>
         <div class="recorded-kit-picker">
-          <label for="looper-library">Biblioteca de breaks originales</label>
+          <label for="looper-library">Biblioteca de loops</label>
           <select id="looper-library"></select>
+          <button type="button" class="btn-action" id="looper-listen">▶ Escuchar loop</button>
+          <button type="button" class="btn-action" id="looper-preview-stop">■ Parar escucha</button>
+          <button type="button" class="btn-action" id="looper-add-first">+ Añadir a pista libre</button>
           <small id="looper-status" role="status">Carga un break de fábrica o tu propio audio.</small>
         </div>
         <div id="looper-decks" class="looper-decks"></div>
+        <details id="loop-slicer" class="sound-drawer" hidden>
+          <summary>Cortador de breaks</summary>
+          <canvas id="loop-waveform" width="640" height="120" role="img" aria-label="Forma de onda dividida en ocho cortes"></canvas>
+          <div class="recorded-kit-picker" id="loop-slice-keys" aria-label="Escucha de cortes"></div>
+          <div class="recorded-kit-picker">
+            <label><input id="loop-slice-reverse" type="checkbox"> Reversa</label>
+            <label for="loop-slice-track">Pista</label>
+            <select id="loop-slice-track"></select>
+            <button type="button" class="btn-action" id="loop-slice-assign">Asignar corte al pad</button>
+            <small id="loop-slice-status" role="status"></small>
+          </div>
+        </details>
       </section>
 
       <section id="tab-ai" class="studio-tab-panel">
@@ -879,6 +908,7 @@
   <script src="js/rec-studio.js"></script>
   <script src="js/ai-assistant.js"></script>
   <script src="js/clip-looper.js"></script>
+  <script src="js/sound-library.js"></script>
   <script src="js/app.js"></script>
 
   <!-- Service Worker para soporte offline PWA -->

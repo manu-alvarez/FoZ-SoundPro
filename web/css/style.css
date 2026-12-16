@@ -2092,3 +2092,11 @@ input[type="range"]::-webkit-slider-thumb {
 .loop-deck button, .loop-deck select { min-height:2.5rem; }
 .loop-deck select { color:#f2f4fc; background:#171b28; font:inherit; border:1px solid #626b81; }
 .loop-deck input[type=range] { width:5.5rem; }
+
+.sound-drawer { border:1px solid #525d73; border-radius:.6rem; padding:.45rem .7rem; }
+.sound-drawer summary { color:#e7edf9; cursor:pointer; padding:.4rem 0; }
+.sound-drawer input[type=search] { min-height:2.5rem; min-width:10rem; max-width:100%; padding:.35rem .6rem; border:1px solid #626b81; border-radius:.4rem; background:#171b28; color:#f2f4fc; }
+.sound-drawer button[hidden] { display:none !important; }
+
+#loop-waveform { display:block; width:min(100%,640px); height:auto; border-radius:.4rem; }
+#loop-slicer { margin-top:.75rem; }

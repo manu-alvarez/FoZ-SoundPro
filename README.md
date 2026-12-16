@@ -45,6 +45,10 @@ Las grabaciones se sirven desde la propia app, sin API ni streaming externo. Una
 
 Tres patrones originales editables de 32 pasos: **Breakbeat** (132 BPM), **Jungle** (168 BPM) y **Drum & Bass** (174 BPM). En **Looper**, las mismas secuencias se convierten en loops de percusión de dos compases con el kit acústico, sin usar fragmentos de canciones. Puedes mezclar cuatro pistas con clips de esa biblioteca, archivos importados y la última toma de Voz. Cada pista tiene longitud, volumen y mute; el transporte y el render WAV incluyen los clips. El ajuste a tempo cambia la afinación y no hace estirado independiente. Los clips se guardan por proyecto en IndexedDB, no dentro de los .foz.
 
+## Biblioteca y Looper v1.4
+
+Busca por instrumento o colección, **Escuchar** no cambia el beat y **Asignar** coloca la muestra en un pad. **Añadir mis sonidos** admite selección múltiple y conserva un banco local reutilizable. En el Looper puedes preescuchar 12 loops, cargar en la primera pista libre sin sobrescribir, ajustar color por pista y **Cortar en 8** para tocar un fragmento o asignarlo a un pad. Los efectos de pista se incluyen en el WAV. Consulta el [roadmap de audio](docs/FOZ-STUDIO-ROADMAP.md).
+
 ## 2. Módulos y Capacidades Implementadas (v1.2 Pads)
 
 - **🥁 Secuenciador por Pasos (16 voces · 16/32/64 pasos):**
