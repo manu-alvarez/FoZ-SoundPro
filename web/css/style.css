@@ -2077,3 +2077,10 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 
+
+
+/* Recorded kit selector retains the compact, touch-friendly studio controls. */
+.recorded-kit-picker { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; margin:.65rem 0; color:#d5d9e7; font-size:.87rem; }
+.recorded-kit-picker select { min-height:2.5rem; max-width:100%; padding:.35rem .6rem; color:#f2f4fc; background:#171b28; border:1px solid #626b81; border-radius:.4rem; font:inherit; }
+.recorded-kit-picker select:focus-visible { outline:2px solid #00f2fe; outline-offset:2px; }
+.recorded-kit-picker small { color:#b6bfd5; }

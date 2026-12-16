@@ -17,6 +17,41 @@ class FoZSampler {
   constructor() {
     // trackId -> { buffer: AudioBuffer, name: string, duration: number, sampleRate }
     this.samples = new Map();
+    this.kitSamples = new Map();
+    this.kitKey = "foz-recorded-kit-v1";
+    this.kitId = "tr808";
+    try {
+      const stored = localStorage.getItem(this.kitKey);
+      if (["tr808", "acoustic", "synth"].includes(stored)) this.kitId = stored;
+    } catch { /* Audio remains usable without local storage. */ }
+    this.kitLoaded = false;
+  }
+
+  async loadRecordedKit(id, ctx) {
+    if (!["tr808", "acoustic", "synth"].includes(id)) throw new Error("Kit desconocido.");
+    const entries = id === "synth" ? [] : await this.fetchRecordedVoices(id, ctx);
+    this.kitSamples = new Map(entries); // Commit only after every voice decodes.
+    this.kitId = id;
+    this.kitLoaded = true;
+    try { localStorage.setItem(this.kitKey, id); } catch { /* Session-only mode. */ }
+    return this.kitSamples.size;
+  }
+
+  async fetchRecordedVoices(id, ctx) {
+    if (!this.catalog) {
+      const response = await fetch("./sounds/kits.json");
+      if (!response.ok) throw new Error("Biblioteca de sonidos no disponible.");
+      this.catalog = await response.json();
+    }
+    const kit = this.catalog[id];
+    if (!kit || !kit.voices) throw new Error("Kit sin grabaciones.");
+    return Promise.all(Object.entries(kit.voices).map(async ([track, path]) => {
+      const response = await fetch(new URL("sounds/" + path, document.baseURI));
+      if (!response.ok) throw new Error("No se pudo cargar " + path);
+      const data = await response.arrayBuffer();
+      const buffer = await ctx.decodeAudioData(data);
+      return [track, { buffer, name: kit.label + " · " + track }];
+    }));
   }
 
   isSupportedAudioFile(file) {
@@ -51,15 +86,15 @@ class FoZSampler {
   }
 
   hasSample(trackId) {
-    return this.samples.has(trackId) && Boolean(this.samples.get(trackId).buffer);
+    return Boolean(this.getSample(trackId)?.buffer);
   }
 
   getSample(trackId) {
-    return this.samples.get(trackId) || null;
+    return this.samples.get(trackId) || this.kitSamples.get(trackId) || null;
   }
 
   getSampleName(trackId) {
-    const s = this.samples.get(trackId);
+    const s = this.getSample(trackId);
     return s ? s.name : null;
   }
 
@@ -111,7 +146,7 @@ class FoZSampler {
     const engine = window.fozAudioEngine;
     if (!engine || !engine.ctx) return;
 
-    const sample = this.samples.get(trackId);
+    const sample = this.getSample(trackId);
     if (!sample || !sample.buffer) return;
 
     const baseCtx = destination ? destination.context : engine.ctx;

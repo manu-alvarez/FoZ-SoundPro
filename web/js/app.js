@@ -178,11 +178,11 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       let btnClearSample = null;
-      if (sampleName) {
+      if (sampler.samples.has(track.id)) {
         btnClearSample = document.createElement("button");
         btnClearSample.className = "btn-sample-clear";
         btnClearSample.textContent = "✕";
-        btnClearSample.title = "Quitar muestra y volver a la voz sintética";
+        btnClearSample.title = "Quitar muestra personal y volver al kit";
         btnClearSample.addEventListener("click", () => {
           sampler.clearSample(track.id);
           renderSequencerGrid();
@@ -298,6 +298,40 @@ document.addEventListener("DOMContentLoaded", () => {
       } finally {
         pendingSampleTrackId = null;
         renderSequencerGrid();
+      }
+    });
+  }
+
+  const recordedKit = document.getElementById("recorded-kit");
+  const kitStatus = document.getElementById("recorded-kit-status");
+  const showRecordedKit = () => {
+    recordedKit.value = sampler.kitId;
+    kitStatus.textContent = sampler.kitSamples.size
+      ? sampler.kitSamples.size + " grabaciones · las demás voces usan síntesis"
+      : "Todas las voces usan síntesis";
+    renderSequencerGrid();
+  };
+  if (recordedKit && kitStatus) {
+    recordedKit.value = sampler.kitId;
+    window.addEventListener("foz-recorded-kit-ready", showRecordedKit);
+    window.addEventListener("foz-recorded-kit-unavailable", () => {
+      kitStatus.textContent = "No se pudo cargar el kit. Suena FoZ Classic.";
+    });
+    recordedKit.addEventListener("change", async () => {
+      const selected = recordedKit.value;
+      recordedKit.disabled = true;
+      kitStatus.textContent = "Cargando sonidos…";
+      try {
+        await audio.init();
+        if (!sampler.kitLoaded || selected !== sampler.kitId) {
+          await sampler.loadRecordedKit(selected, audio.ctx);
+        }
+        showRecordedKit();
+      } catch {
+        recordedKit.value = sampler.kitId;
+        kitStatus.textContent = "No se pudo cargar ese kit. Se conserva el sonido anterior.";
+      } finally {
+        recordedKit.disabled = false;
       }
     });
   }

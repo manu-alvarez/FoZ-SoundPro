@@ -64,6 +64,7 @@ class FoZAudioEngine {
       if (this.ctx.state === "suspended") {
         await this.ctx.resume();
       }
+      await this.recordedKitReady;
       return;
     }
 
@@ -139,6 +140,15 @@ class FoZAudioEngine {
     this.padEchoWet.connect(this.analyser);
 
     this.isInitialized = true;
+    const sampler = window.fozSampler;
+    if (sampler) {
+      this.recordedKitReady = sampler.loadRecordedKit(sampler.kitId, this.ctx).then(() => {
+        window.dispatchEvent(new Event("foz-recorded-kit-ready"));
+      }).catch(() => {
+        window.dispatchEvent(new Event("foz-recorded-kit-unavailable"));
+      });
+      await this.recordedKitReady;
+    }
   }
 
   /**
@@ -1065,7 +1075,7 @@ class FoZAudioEngine {
     const patternDuration = barDuration * repeatBars;
 
     const backing = opts.backing || null;
-    const backingDuration = backing ? backing.buffer.duration : 0;
+    const backingDuration = backing ? (backing.loop ? patternDuration : backing.buffer.duration) : 0;
     const totalDuration = Math.max(patternDuration, backingDuration) + 1.0;
 
     const OfflineCtxClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -1124,6 +1134,7 @@ class FoZAudioEngine {
       }
       const backingSource = offlineCtx.createBufferSource();
       backingSource.buffer = backingOffline;
+      backingSource.loop = Boolean(backing.loop);
       const backingGainNode = offlineCtx.createGain();
       backingGainNode.gain.setValueAtTime(backing.gain != null ? backing.gain : 0.85, 0);
       // Fade in/out determinista
@@ -1141,6 +1152,7 @@ class FoZAudioEngine {
       backingSource.connect(backingGainNode);
       backingGainNode.connect(offlineComp);
       backingSource.start(0);
+      if (backing.loop) backingSource.stop(patternDuration);
     }
 
     // ------------------------------------------------------------------

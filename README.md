@@ -35,6 +35,12 @@ bash start_linux.sh
 
 ---
 
+## Biblioteca de grabaciones
+
+El selector **Sonidos** del secuenciador ofrece **TR-808 · Analógico** (11 golpes grabados) y **Dusty · Percusión acústica** (10). Se carga solo el kit seleccionado al activar el audio. El navegador recuerda el kit seleccionado; las muestras personales importadas por pista conservan prioridad durante la sesión. Las voces sin grabación mantienen la síntesis original. Selecciona **FoZ Classic · Síntesis** si quieres volver a las 16 voces originales.
+
+Las grabaciones se sirven desde la propia app, sin API ni streaming externo. Una vez cargado un kit, el service worker puede conservarlo para uso offline mientras el navegador mantenga el almacenamiento local. Consulta [créditos, licencias y procedencia por archivo](web/sounds/CREDITS.md). El WAV respeta ahora la opción de repetir la base instrumental durante todo el patrón exportado.
+
 ## 2. Módulos y Capacidades Implementadas (v1.2 Pads)
 
 - **🥁 Secuenciador por Pasos (16 voces · 16/32/64 pasos):**

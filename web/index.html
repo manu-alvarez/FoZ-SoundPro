@@ -206,10 +206,19 @@
       <section id="tab-sequencer" class="studio-tab-panel active">
         <div class="panel-header">
           <div class="panel-title-area">
-            <h2 class="panel-title">Secuenciador por Pasos (16 Voces Sintéticas)</h2>
+            <h2 class="panel-title">Secuenciador de 16 voces</h2>
             <p class="panel-description">Programa el ritmo por pasos, cambia la velocity con Shift+Clic y usa el 📂 de cada fila para cargar tu propia muestra local.</p>
           </div>
 
+          <div class="recorded-kit-picker">
+            <label for="recorded-kit">Sonidos</label>
+            <select id="recorded-kit">
+              <option value="tr808">TR-808 · Analógico</option>
+              <option value="acoustic">Dusty · Percusión acústica</option>
+              <option value="synth">FoZ Classic · Síntesis</option>
+            </select>
+            <small id="recorded-kit-status" role="status">El kit se carga al activar el audio.</small>
+          </div>
           <!-- Barra de Presets Rápidos (inyectada por JS: 8 kits v1.1) -->
           <div class="preset-quick-bar" id="preset-quick-bar"></div>
         </div>
