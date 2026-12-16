@@ -35,3 +35,5 @@ dist/
 # Licensed, size-capped factory one-shots; user recordings stay ignored
 !web/sounds/tr808/*.wav
 !web/sounds/acoustic/*.wav
+
+!web/sounds/bank/*.mp3

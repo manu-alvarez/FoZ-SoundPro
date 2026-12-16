@@ -5,6 +5,9 @@ class FoZClipLooper {
     this.generation = 0;
     this.slots = Array(4).fill(null);
     this.voices = new Map();
+    this.recordings = new Map();
+    this.libraryAudio = new Map();
+    this.previewPlayer = null;
     this.bar = 0;
   }
   open() {
@@ -21,7 +24,7 @@ class FoZClipLooper {
     await new Promise((resolve, reject) => {
       const tx = db.transaction("projects", "readwrite");
       tx.objectStore("projects").put(
-        slots.map(s => s ? {name:s.name, file:s.file, bars:s.bars, gain:s.gain, muted:s.muted} : null), projectId);
+        slots.map(s => s ? {name:s.name, file:s.file, bars:s.bars, gain:s.gain, muted:s.muted, fx:s.fx || "clean"} : null), projectId);
       tx.oncomplete = resolve;
       tx.onerror = tx.onabort = () => reject(tx.error);
     });
@@ -37,6 +40,8 @@ class FoZClipLooper {
   setProject(project) {
     this.stop();
     this.project = project;
+    const cutter=document.getElementById("loop-slicer");
+    if(cutter) cutter.hidden=true;
     this.slots = Array(4).fill(null);
     const generation = ++this.generation;
     this.ready = this.load(project.id).then(stored => {
@@ -68,7 +73,7 @@ class FoZClipLooper {
     if (this.project !== project) throw new Error("Cambió el proyecto; no se guardó el clip.");
     const prev = this.slots[index];
     this.halt(index);
-    this.slots[index] = {buffer, file, name, bars: bars || prev?.bars || 2, gain:prev?.gain ?? .62, muted:false};
+    this.slots[index] = {buffer, file, name, bars: bars || prev?.bars || 2, gain:prev?.gain ?? .62, muted:false, fx:prev?.fx || "clean"};
     await this.persist(project);
   }
   async persist(project = this.project) {
@@ -79,14 +84,21 @@ class FoZClipLooper {
     this.render();
   }
   async factory(id) {
+    if (!this.libraryAudio.has(id)) {
+      this.libraryAudio.set(id,this.renderLibraryClip(id).catch(error=>{this.libraryAudio.delete(id);throw error;}));
+    }
+    return this.libraryAudio.get(id);
+  }
+  async renderLibraryClip(id) {
     const item = window.fozBreaks.find(b => b.id === id);
     if (!item) throw new Error("Elige un break de la biblioteca.");
     const audio = window.fozAudioEngine;
     await audio.init();
     const ctx = audio.ctx;
-    this.acoustic ||= window.fozSampler.fetchRecordedVoices("acoustic",ctx)
-      .then(entries => new Map(entries)).catch(error => { this.acoustic = null; throw error; });
-    const recorded = await this.acoustic;
+    const kit = item.kit || "acoustic";
+    if (!this.recordings.has(kit)) this.recordings.set(kit,window.fozSampler.fetchRecordedVoices(kit,ctx)
+      .then(entries => new Map(entries)).catch(error => { this.recordings.delete(kit); throw error; }));
+    const recorded = await this.recordings.get(kit);
     const rate = 44100;
     const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const step = 60 / item.bpm / 4;
@@ -96,7 +108,7 @@ class FoZClipLooper {
     bus.threshold.value = -13;
     bus.ratio.value = 3;
     bus.connect(out.destination);
-    const levels = {kick:.92,snare:.86,hihat_closed:.45,hihat_open:.4,rimshot:.45,shaker:.4};
+    const levels = {kick:.92,snare:.86,hihat_closed:.45,hihat_open:.4,rimshot:.45,shaker:.4,clap:.60};
     for (const [voice,hits] of Object.entries(item.hits)) {
       const recordedVoice = recorded.get(voice);
       if (!recordedVoice) continue;
@@ -123,10 +135,38 @@ class FoZClipLooper {
     gain.gain.linearRampToValueAtTime(clip.gain,at+fade);
     gain.gain.setValueAtTime(clip.gain,end-fade);
     gain.gain.linearRampToValueAtTime(0,end);
-    src.connect(gain); gain.connect(destination);
-    src.onended = () => { src.disconnect(); gain.disconnect(); };
+    src.connect(gain);
+    const fx = this.makeEffect(ctx,clip.fx);
+    if (fx) { gain.connect(fx); fx.connect(destination); } else gain.connect(destination);
+    src.onended = () => { src.disconnect(); gain.disconnect(); fx?.disconnect(); };
     src.start(at); src.stop(end);
     return src;
+  }
+  makeEffect(ctx, type) {
+    if (type === "tape") {
+      const fx = ctx.createWaveShaper();
+      fx.curve = Float32Array.from({length:257},(_,i)=>Math.tanh((i/128-1)*1.8)*.72);
+      return fx;
+    }
+    if (type === "punch") {
+      const fx = ctx.createDynamicsCompressor();
+      fx.threshold.value=-19; fx.ratio.value=5; fx.attack.value=.008; fx.release.value=.14;
+      return fx;
+    }
+    if (type === "warm" || type === "air") {
+      const fx = ctx.createBiquadFilter();
+      fx.type=type==="warm"?"lowpass":"highpass";
+      fx.frequency.value=type==="warm"?3400:270;
+      fx.Q.value=.7;
+      return fx;
+    }
+    return null;
+  }
+  stopPreview() {
+    if (!this.previewPlayer) return;
+    this.previewPlayer.player.pause();
+    URL.revokeObjectURL(this.previewPlayer.url);
+    this.previewPlayer = null;
   }
   scheduleBar(at, bpm, audio) {
     const bar = this.bar++;
@@ -149,16 +189,131 @@ class FoZClipLooper {
     }
     this.voices.delete(i);
   }
-  stop() { this.voices.forEach((_,i) => this.halt(i)); this.bar = 0; }
+  stop() { this.voices.forEach((_,i) => this.halt(i)); this.stopPreview(); this.bar = 0; }
   renderOffline(ctx, destination, duration, bpm) {
     this.slots.forEach(clip => {
       if (!clip?.buffer || clip.muted) return;
       for (let t=0; t<duration; t += clip.bars * 240 / bpm) this.makeVoice(ctx,destination,clip,t,bpm,duration);
     });
   }
+  async sliceDeck(index) {
+    const project=this.project;
+    const audio=window.fozAudioEngine;
+    await audio.init();
+    await this.prepare(audio.ctx);
+    const clip=this.slots[index];
+    if(project!==this.project || !clip?.buffer) throw new Error("Carga un clip antes de cortarlo.");
+    const pane=document.getElementById("loop-slicer");
+    const keys=document.getElementById("loop-slice-keys");
+    const display=document.getElementById("loop-slice-status");
+    const trackPicker=document.getElementById("loop-slice-track");
+    const graph=document.getElementById("loop-waveform");
+    const assign=document.getElementById("loop-slice-assign");
+    const original=clip.buffer, ctx=audio.ctx;
+    pane.hidden=false;
+    pane.open=true;
+    trackPicker.replaceChildren(...window.fozProjectManager.getTrackDefs()
+      .map(t=>new Option(t.name,t.id)));
+    let selected=0, voice=null;
+    const inBounds=()=>project===this.project && clip===this.slots[index];
+    const cuts=Array.from({length:9},(_,i)=>Math.floor(original.length*i/8));
+    const build=(part,reverse=false)=>{
+      const start=cuts[part], end=cuts[part+1];
+      const out=ctx.createBuffer(Math.min(2,original.numberOfChannels),end-start,original.sampleRate);
+      const fade=Math.min(Math.floor(original.sampleRate*.005),Math.floor(out.length/4));
+      for(let ch=0;ch<out.numberOfChannels;ch++){
+        const data=original.getChannelData(ch), dest=out.getChannelData(ch);
+        for(let i=0;i<dest.length;i++){
+          const ramp=fade?Math.min(1,i/fade,(dest.length-1-i)/fade):1;
+          dest[i]=data[reverse?end-i-1:start+i]*ramp;
+        }
+      }
+      return out;
+    };
+    const draw=()=>{
+      const g=graph.getContext("2d"), w=graph.width,h=graph.height;
+      if(!g)return;
+      g.fillStyle="#101624";g.fillRect(0,0,w,h);
+      g.fillStyle="#234855";g.fillRect(selected*w/8,0,w/8,h);
+      g.strokeStyle="#65e7e2";g.beginPath();
+      const left=original.getChannelData(0);
+      for(let x=0;x<w;x++){
+        const from=Math.floor(x*left.length/w), to=Math.min(left.length,Math.floor((x+1)*left.length/w));
+        let min=0,max=0;
+        for(let i=from;i<to;i++){min=Math.min(min,left[i]);max=Math.max(max,left[i]);}
+        g.moveTo(x,h*.5+min*h*.45);g.lineTo(x,h*.5+max*h*.45);
+      }
+      g.stroke();g.strokeStyle="#c1ccdf";g.beginPath();
+      for(let i=1;i<8;i++){g.moveTo(i*w/8,0);g.lineTo(i*w/8,h);}
+      g.stroke();
+      display.textContent=clip.name+" · Corte "+(selected+1)+" de 8";
+    };
+    keys.replaceChildren(...Array.from({length:8},(_,part)=>{
+      const button=document.createElement("button");
+      button.type="button";button.className="btn-action";button.textContent=String(part+1);
+      button.setAttribute("aria-label","Escuchar corte "+(part+1));
+      button.onclick=()=>{
+        if(!inBounds()){pane.hidden=true;return;}
+        if(voice){try{voice.stop();}catch{}}
+        selected=part;
+        voice=ctx.createBufferSource();
+        voice.buffer=build(part,document.getElementById("loop-slice-reverse").checked);
+        voice.connect(audio.masterCompressor);voice.start();
+        draw();
+      };
+      return button;
+    }));
+    assign.onclick=async ()=>{
+      assign.disabled=true;
+      try{
+        if(!inBounds())throw new Error("El clip cambió. Abre otra vez el cortador.");
+        const dest=trackPicker.value;
+        const reversed=document.getElementById("loop-slice-reverse").checked;
+        const blob=audio._audioBufferToWavBlob(build(selected,reversed));
+        const file=new File([blob],"Corte "+(selected+1)+" - "+clip.name+(reversed?" (reverse)":"")+".wav",{type:"audio/wav"});
+        await window.fozSampler.loadSample(dest,file);
+        window.dispatchEvent(new Event("foz-user-samples-ready"));
+        display.textContent="Corte "+(selected+1)+" asignado a "+trackPicker.selectedOptions[0].textContent+".";
+      } catch(e){display.textContent=e.message;} finally{assign.disabled=false;}
+    };
+    draw();
+  }
   mount() {
     const choices = document.getElementById("looper-library");
     for (const entry of window.fozBreaks) choices.add(new Option(entry.name,entry.id));
+    const listen=document.getElementById("looper-listen");
+    const add=document.getElementById("looper-add-first");
+    document.getElementById("looper-preview-stop").onclick=()=>this.stopPreview();
+    choices.onchange=()=>this.stopPreview();
+    listen.onclick=async () => {
+      this.stopPreview();
+      const id=choices.value;
+      listen.disabled=true;
+      try {
+        const {file}=await this.factory(id);
+        if(choices.value!==id) return;
+        const url=URL.createObjectURL(file), player=new Audio(url);
+        this.previewPlayer={url,player};
+        player.volume=.72;
+        player.onended=()=>{ if (this.previewPlayer?.player===player) this.stopPreview(); };
+        await player.play();
+      } catch(e) { this.stopPreview(); this.say(e.message || "No se pudo escuchar el loop."); }
+      finally { listen.disabled=false; }
+    };
+    add.onclick=async () => {
+      add.disabled=true;
+      const project=this.project;
+      try {
+        await this.ready;
+        const slot=this.slots.findIndex(clip=>!clip);
+        if(slot<0) throw new Error("Las cuatro pistas están ocupadas. Libera una o elige qué pista sustituir.");
+        const pack=await this.factory(choices.value);
+        if(project!==this.project || this.slots[slot]) throw new Error("Cambió la pista libre. Vuelve a elegir.");
+        this.stopPreview();
+        await this.replace(slot,pack.file,pack.name,pack.bars);
+      } catch(e) { this.say(e.message); }
+      finally { add.disabled=false; }
+    };
     this.render();
   }
   render() {
@@ -211,6 +366,7 @@ class FoZClipLooper {
         await this.replace(i,take.blob,take.name);
       });
       if (clip) {
+        add("Cortar en 8",()=>this.sliceDeck(i));
         const bars=document.createElement("select"), barName=document.createElement("label");
         barName.textContent="Compases ";
         for (const n of [1,2,4,8]) bars.add(new Option(String(n),String(n)));
@@ -222,6 +378,14 @@ class FoZClipLooper {
         gain.type="range";gain.min="0";gain.max="1";gain.step=".01";gain.value=String(clip.gain);
         gain.onchange=async () => { clip.gain=Number(gain.value); await this.persist(); };
         gainName.append(gain); row.append(gainName);
+        const fxLabel=document.createElement("label"), fxSelect=document.createElement("select");
+        fxLabel.textContent="Color ";
+        for (const [label,value] of [["Limpio","clean"],["Cálido","warm"],["Ligero","air"],["Cinta","tape"],["Pegada","punch"]]) {
+          fxSelect.add(new Option(label,value));
+        }
+        fxSelect.value=clip.fx || "clean";
+        fxSelect.onchange=async () => { clip.fx=fxSelect.value; await this.persist(); };
+        fxLabel.append(fxSelect); row.append(fxLabel);
         add(clip.muted?"Activar":"Silenciar",async () => { clip.muted=!clip.muted; if(clip.muted)this.halt(i); await this.persist(); });
         add("Quitar",async () => { this.halt(i); this.slots[i]=null; await this.persist(); });
       }

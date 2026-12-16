@@ -27,3 +27,7 @@ Procesado FoZ: mono, PCM 16 bits / 44,1 kHz, máximo 1,5 s con fundido final cua
 | `acoustic/shaker.wav` | [Original](https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Shaker%2C%20Large/LShaker_Hit_rr1_Mid.wav) | `b1a12533a1e23eefc4721d1c294bf9ceb594eebefd0885eed4a19d683e254db9` |
 | `acoustic/tom_low.wav` | [Original](https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v2_rr1_Sum.wav) | `77cde44dfdc74e5e932cbeb041757c050e8e9bba92664ad1f0d92b4c26b506fe` |
 | `acoustic/tom_mid.wav` | [Original](https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v2_rr1_Sum.wav) | `7763d3b0fc0b56364b4cba2b6ff4cd9085c629faa1c7754be33be314338329e5` |
+
+## Banco ampliado
+
+[sample-bank.json](sample-bank.json) lleva el enlace al archivo de origen fijado y la licencia CC0 de cada entrada nueva. Grabaciones TR-808 de Michael Fischer y grabaciones de la Versilian Community Sample Library. Se limitó la cola de cada toma cuando fue necesario y se comprimieron copias de distribución a MP3 de 128 kbps (mono) o 192 kbps (estéreo para melódicos). Los archivos de origen conservan su formato sin pérdidas en sus respectivas colecciones. Los loops son arreglos originales de FoZ generados localmente a partir de los kits, sin fragmentos de canciones.

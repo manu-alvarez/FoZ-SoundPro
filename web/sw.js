@@ -5,7 +5,7 @@
  * de la estación de producción musical sin conexión a Internet.
  */
 
-const CACHE_NAME = "foz-soundpro-v1.3-recordings.2";
+const CACHE_NAME = "foz-soundpro-v1.4-library.1";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -18,12 +18,14 @@ const ASSETS_TO_CACHE = [
   "./js/sequencer.js",
   "./js/sampler.js",
   "./sounds/kits.json",
+  "./sounds/sample-bank.json",
   "./js/trackpad.js",
   "./js/pads.js",
   "./js/base-library.js",
   "./js/rec-studio.js",
   "./js/ai-assistant.js",
   "./js/clip-looper.js",
+  "./js/sound-library.js",
   "./js/app.js",
   "./manifest.json",
   "./icons/logo.svg",
