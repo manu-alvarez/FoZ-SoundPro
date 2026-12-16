@@ -21,13 +21,12 @@ class FoZSampler {
     this.kitId = "tr808";
     try {
       const stored = localStorage.getItem(this.kitKey);
-      if (["tr808", "acoustic", "synth"].includes(stored)) this.kitId = stored;
+      if (/^[a-z0-9_-]{1,24}$/.test(stored || "")) this.kitId = stored;
     } catch { /* Audio remains usable without local storage. */ }
     this.kitLoaded = false;
   }
 
   async loadRecordedKit(id, ctx) {
-    if (!["tr808", "acoustic", "synth"].includes(id)) throw new Error("Kit desconocido.");
     const entries = id === "synth" ? [] : await this.fetchRecordedVoices(id, ctx);
     this.kitSamples = new Map(entries); // Commit only after every voice decodes.
     this.kitId = id;
@@ -37,17 +36,21 @@ class FoZSampler {
   }
 
   async getCatalog() {
-    if (!this.catalog) {
-      const response = await fetch("./sounds/kits.json");
-      if (!response.ok) throw new Error("Biblioteca de sonidos no disponible.");
-      this.catalog = await response.json();
+    if (!this.catalogPromise) {
+      this.catalogPromise = fetch("./sounds/kits.json").then(response => {
+        if (!response.ok) throw new Error("Biblioteca de sonidos no disponible.");
+        return response.json();
+      }).then(catalog => this.catalog = catalog).catch(err => {
+        this.catalogPromise = null;
+        throw err;
+      });
     }
-    return this.catalog;
+    return this.catalogPromise;
   }
 
   async fetchRecordedVoices(id, ctx) {
     await this.getCatalog();
-    const kit = this.catalog[id];
+    const kit = Object.hasOwn(this.catalog, id) ? this.catalog[id] : null;
     if (!kit || !kit.voices) throw new Error("Kit sin grabaciones.");
     return Promise.all(Object.entries(kit.voices).map(async ([track, path]) => {
       const response = await fetch(new URL("sounds/" + path, document.baseURI));

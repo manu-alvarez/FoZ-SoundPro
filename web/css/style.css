@@ -2085,6 +2085,8 @@ input[type="range"]::-webkit-slider-thumb {
 .recorded-kit-picker select:focus-visible { outline:2px solid #00f2fe; outline-offset:2px; }
 .recorded-kit-picker small { color:#b6bfd5; }
 
+[data-loop-rec] { min-height:44px; touch-action:manipulation; }
+[data-loop-rec][aria-pressed="true"] { color:#fff; background:#922f45; border-color:#e0607f; }
 .looper-decks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 290px),1fr)); gap:.8rem; }
 .loop-deck { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; min-width:0; border:1px solid #525d73; border-radius:.6rem; padding:.75rem; }
 .loop-deck legend { max-width:100%; overflow-wrap:anywhere; color:#e7edf9; padding:0 .35rem; }

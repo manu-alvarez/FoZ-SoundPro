@@ -29,5 +29,197 @@
       "tom_low": "acoustic/tom_low.wav",
       "tom_mid": "acoustic/tom_mid.wav"
     }
+  },
+  "club808": {
+    "label": "808 Club · Seco y brillante",
+    "voices": {
+      "kick": "bank/002.mp3",
+      "snare": "bank/011.mp3",
+      "clap": "tr808/clap.wav",
+      "hihat_closed": "tr808/hihat_closed.wav",
+      "hihat_open": "bank/016.mp3",
+      "rimshot": "bank/027.mp3",
+      "crash": "bank/019.mp3",
+      "tom_low": "tr808/tom_low.wav",
+      "tom_mid": "tr808/tom_mid.wav",
+      "cowbell": "tr808/cowbell.wav",
+      "shaker": "bank/040.mp3"
+    }
+  },
+  "sub808": {
+    "label": "808 Sub · Grave y largo",
+    "voices": {
+      "kick": "bank/008.mp3",
+      "snare": "bank/014.mp3",
+      "clap": "tr808/clap.wav",
+      "hihat_closed": "tr808/hihat_closed.wav",
+      "hihat_open": "bank/018.mp3",
+      "rimshot": "bank/042.mp3",
+      "crash": "bank/021.mp3",
+      "tom_low": "tr808/tom_low.wav",
+      "tom_mid": "tr808/tom_mid.wav",
+      "cowbell": "tr808/cowbell.wav",
+      "shaker": "bank/082.mp3"
+    }
+  },
+  "breaks": {
+    "label": "Breakbeat · Sala en directo",
+    "voices": {
+      "kick": "bank/055.mp3",
+      "snare": "bank/057.mp3",
+      "hihat_closed": "bank/029.mp3",
+      "hihat_open": "bank/030.mp3",
+      "crash": "bank/031.mp3",
+      "rimshot": "bank/062.mp3",
+      "cowbell": "acoustic/cowbell.wav",
+      "shaker": "bank/039.mp3",
+      "tom_low": "acoustic/tom_low.wav",
+      "tom_mid": "acoustic/tom_mid.wav",
+      "clap": "bank/059.mp3"
+    }
+  },
+  "jungle": {
+    "label": "Jungle · Cajas y redobles",
+    "voices": {
+      "kick": "bank/055.mp3",
+      "snare": "bank/056.mp3",
+      "hihat_closed": "bank/029.mp3",
+      "hihat_open": "bank/030.mp3",
+      "crash": "acoustic/crash.wav",
+      "rimshot": "bank/058.mp3",
+      "cowbell": "acoustic/cowbell.wav",
+      "shaker": "bank/073.mp3",
+      "tom_low": "acoustic/tom_low.wav",
+      "tom_mid": "bank/063.mp3",
+      "clap": "bank/060.mp3"
+    }
+  },
+  "dnb": {
+    "label": "Drum & Bass · Híbrido 808",
+    "voices": {
+      "kick": "bank/006.mp3",
+      "snare": "bank/059.mp3",
+      "clap": "bank/060.mp3",
+      "hihat_closed": "tr808/hihat_closed.wav",
+      "hihat_open": "bank/030.mp3",
+      "rimshot": "bank/057.mp3",
+      "crash": "bank/031.mp3",
+      "tom_low": "tr808/tom_low.wav",
+      "tom_mid": "tr808/tom_mid.wav",
+      "cowbell": "tr808/cowbell.wav",
+      "shaker": "bank/040.mp3"
+    }
+  },
+  "boombap": {
+    "label": "Boom Bap · Madera y metal",
+    "voices": {
+      "kick": "bank/022.mp3",
+      "snare": "bank/024.mp3",
+      "hihat_closed": "bank/029.mp3",
+      "hihat_open": "bank/030.mp3",
+      "crash": "bank/021.mp3",
+      "rimshot": "bank/069.mp3",
+      "cowbell": "bank/042.mp3",
+      "shaker": "bank/039.mp3",
+      "tom_low": "acoustic/tom_low.wav",
+      "tom_mid": "acoustic/tom_mid.wav",
+      "clap": "bank/062.mp3"
+    }
+  },
+  "cajon": {
+    "label": "Cajón · Madera y güiro",
+    "voices": {
+      "kick": "bank/064.mp3",
+      "snare": "bank/065.mp3",
+      "hihat_closed": "bank/067.mp3",
+      "hihat_open": "bank/070.mp3",
+      "crash": "bank/071.mp3",
+      "rimshot": "bank/068.mp3",
+      "cowbell": "bank/072.mp3",
+      "shaker": "bank/073.mp3",
+      "tom_low": "bank/043.mp3",
+      "tom_mid": "bank/069.mp3",
+      "clap": "bank/066.mp3"
+    }
+  },
+  "latin": {
+    "label": "Conga & Bongó · Percusión latina",
+    "voices": {
+      "kick": "bank/077.mp3",
+      "snare": "bank/078.mp3",
+      "hihat_closed": "bank/068.mp3",
+      "hihat_open": "bank/081.mp3",
+      "crash": "bank/083.mp3",
+      "rimshot": "bank/074.mp3",
+      "cowbell": "bank/041.mp3",
+      "shaker": "bank/082.mp3",
+      "tom_low": "bank/075.mp3",
+      "tom_mid": "bank/076.mp3",
+      "clap": "bank/080.mp3"
+    }
+  },
+  "lofi": {
+    "label": "Lo-Fi · Kawai y shaker",
+    "voices": {
+      "kick": "bank/023.mp3",
+      "snare": "bank/026.mp3",
+      "hihat_closed": "bank/029.mp3",
+      "hihat_open": "bank/030.mp3",
+      "crash": "acoustic/crash.wav",
+      "rimshot": "bank/027.mp3",
+      "cowbell": "bank/045.mp3",
+      "shaker": "bank/073.mp3",
+      "tom_low": "bank/044.mp3",
+      "tom_mid": "bank/088.mp3",
+      "clap": "bank/060.mp3"
+    }
+  },
+  "fmlab": {
+    "label": "Electro · FM y caja 808",
+    "voices": {
+      "kick": "bank/005.mp3",
+      "snare": "bank/013.mp3",
+      "clap": "tr808/clap.wav",
+      "hihat_closed": "tr808/hihat_closed.wav",
+      "hihat_open": "bank/017.mp3",
+      "rimshot": "bank/042.mp3",
+      "crash": "bank/020.mp3",
+      "tom_low": "bank/092.mp3",
+      "tom_mid": "bank/093.mp3",
+      "cowbell": "bank/099.mp3",
+      "shaker": "bank/082.mp3"
+    }
+  },
+  "mallets": {
+    "label": "Marimba & Vibráfono · Láminas",
+    "voices": {
+      "kick": "bank/022.mp3",
+      "snare": "bank/067.mp3",
+      "hihat_closed": "bank/069.mp3",
+      "hihat_open": "bank/083.mp3",
+      "crash": "bank/081.mp3",
+      "rimshot": "bank/051.mp3",
+      "cowbell": "bank/053.mp3",
+      "shaker": "bank/040.mp3",
+      "tom_low": "bank/050.mp3",
+      "tom_mid": "bank/052.mp3",
+      "clap": "bank/068.mp3"
+    }
+  },
+  "clav": {
+    "label": "Clavisynth · Teclas y percusión",
+    "voices": {
+      "kick": "bank/004.mp3",
+      "snare": "bank/009.mp3",
+      "clap": "tr808/clap.wav",
+      "hihat_closed": "tr808/hihat_closed.wav",
+      "hihat_open": "bank/016.mp3",
+      "rimshot": "bank/103.mp3",
+      "crash": "bank/019.mp3",
+      "tom_low": "bank/101.mp3",
+      "tom_mid": "bank/104.mp3",
+      "cowbell": "bank/107.mp3",
+      "shaker": "bank/082.mp3"
+    }
   }
 }

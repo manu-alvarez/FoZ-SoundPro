@@ -5,7 +5,7 @@
  * de la estación de producción musical sin conexión a Internet.
  */
 
-const CACHE_NAME = "foz-soundpro-v1.4-library.1";
+const CACHE_NAME = "foz-soundpro-v1.5-live.1";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
