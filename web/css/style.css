@@ -2077,3 +2077,18 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 
+
+
+/* Recorded kit selector retains the compact, touch-friendly studio controls. */
+.recorded-kit-picker { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; margin:.65rem 0; color:#d5d9e7; font-size:.87rem; }
+.recorded-kit-picker select { min-height:2.5rem; max-width:100%; padding:.35rem .6rem; color:#f2f4fc; background:#171b28; border:1px solid #626b81; border-radius:.4rem; font:inherit; }
+.recorded-kit-picker select:focus-visible { outline:2px solid #00f2fe; outline-offset:2px; }
+.recorded-kit-picker small { color:#b6bfd5; }
+
+.looper-decks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 290px),1fr)); gap:.8rem; }
+.loop-deck { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; min-width:0; border:1px solid #525d73; border-radius:.6rem; padding:.75rem; }
+.loop-deck legend { max-width:100%; overflow-wrap:anywhere; color:#e7edf9; padding:0 .35rem; }
+.loop-deck label { display:flex; align-items:center; gap:.35rem; color:#d5d9e7; }
+.loop-deck button, .loop-deck select { min-height:2.5rem; }
+.loop-deck select { color:#f2f4fc; background:#171b28; font:inherit; border:1px solid #626b81; }
+.loop-deck input[type=range] { width:5.5rem; }

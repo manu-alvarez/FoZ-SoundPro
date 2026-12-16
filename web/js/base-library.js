@@ -197,6 +197,7 @@ class FoZBaseLibrary {
     if (!b) return null;
     return {
       buffer: b.buffer,
+      loop: this.settings.loop,
       gain: Math.max(0, Math.min(FoZConstants.BASE_GAIN_MAX, this.settings.gain)),
       fadeInSec: Math.max(0, Math.min(FoZConstants.BASE_FADE_MAX_SEC, this.settings.fadeInSec)),
       fadeOutSec: Math.max(0, Math.min(FoZConstants.BASE_FADE_MAX_SEC, this.settings.fadeOutSec)),

@@ -1,0 +1,33 @@
+{
+  "tr808": {
+    "label": "TR-808 · Analógico",
+    "voices": {
+      "kick": "tr808/kick.wav",
+      "snare": "tr808/snare.wav",
+      "clap": "tr808/clap.wav",
+      "hihat_closed": "tr808/hihat_closed.wav",
+      "hihat_open": "tr808/hihat_open.wav",
+      "rimshot": "tr808/rimshot.wav",
+      "crash": "tr808/crash.wav",
+      "tom_low": "tr808/tom_low.wav",
+      "tom_mid": "tr808/tom_mid.wav",
+      "cowbell": "tr808/cowbell.wav",
+      "shaker": "tr808/shaker.wav"
+    }
+  },
+  "acoustic": {
+    "label": "Dusty · Percusión acústica",
+    "voices": {
+      "kick": "acoustic/kick.wav",
+      "snare": "acoustic/snare.wav",
+      "hihat_closed": "acoustic/hihat_closed.wav",
+      "hihat_open": "acoustic/hihat_open.wav",
+      "crash": "acoustic/crash.wav",
+      "rimshot": "acoustic/rimshot.wav",
+      "cowbell": "acoustic/cowbell.wav",
+      "shaker": "acoustic/shaker.wav",
+      "tom_low": "acoustic/tom_low.wav",
+      "tom_mid": "acoustic/tom_mid.wav"
+    }
+  }
+}

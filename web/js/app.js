@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 2. Estado local de la aplicación
   let currentProject = projMgr.loadCurrentProject();
   seq.setProject(currentProject);
+  window.fozClipLooper?.mount();
   trackpad.setProject(currentProject);
 
   // 3. Elementos del DOM — Transporte
@@ -178,11 +179,11 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       let btnClearSample = null;
-      if (sampleName) {
+      if (sampler.samples.has(track.id)) {
         btnClearSample = document.createElement("button");
         btnClearSample.className = "btn-sample-clear";
         btnClearSample.textContent = "✕";
-        btnClearSample.title = "Quitar muestra y volver a la voz sintética";
+        btnClearSample.title = "Quitar muestra personal y volver al kit";
         btnClearSample.addEventListener("click", () => {
           sampler.clearSample(track.id);
           renderSequencerGrid();
@@ -302,6 +303,80 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const recordedKit = document.getElementById("recorded-kit");
+  const kitStatus = document.getElementById("recorded-kit-status");
+  const showRecordedKit = () => {
+    recordedKit.value = sampler.kitId;
+    kitStatus.textContent = sampler.kitSamples.size
+      ? sampler.kitSamples.size + " grabaciones · las demás voces usan síntesis"
+      : "Todas las voces usan síntesis";
+    renderSequencerGrid();
+  };
+  if (recordedKit && kitStatus) {
+    recordedKit.value = sampler.kitId;
+    window.addEventListener("foz-recorded-kit-ready", showRecordedKit);
+    window.addEventListener("foz-recorded-kit-unavailable", () => {
+      kitStatus.textContent = "No se pudo cargar el kit. Suena FoZ Classic.";
+    });
+    recordedKit.addEventListener("change", async () => {
+      const selected = recordedKit.value;
+      recordedKit.disabled = true;
+      kitStatus.textContent = "Cargando sonidos…";
+      try {
+        await audio.init();
+        if (!sampler.kitLoaded || selected !== sampler.kitId) {
+          await sampler.loadRecordedKit(selected, audio.ctx);
+        }
+        showRecordedKit();
+      } catch {
+        recordedKit.value = sampler.kitId;
+        kitStatus.textContent = "No se pudo cargar ese kit. Se conserva el sonido anterior.";
+      } finally {
+        recordedKit.disabled = false;
+      }
+    });
+  }
+
+  window.addEventListener("foz-user-samples-ready",renderSequencerGrid);
+  window.addEventListener("foz-sample-storage-unavailable",() => {
+    showToast("No se pudo persistir la muestra: revisa el espacio del navegador.");
+  });
+  const samplePicker = document.getElementById("library-sample");
+  const trackPicker = document.getElementById("library-track");
+  const assignSample = document.getElementById("library-assign");
+  for (const track of projMgr.getTrackDefs()) trackPicker.add(new Option(track.name,track.id));
+  assignSample.disabled = true;
+  sampler.getCatalog().then(catalog => {
+    for (const kit of Object.values(catalog)) {
+      const group = document.createElement("optgroup");
+      group.label = kit.label;
+      for (const [voice,path] of Object.entries(kit.voices)) {
+        const name = projMgr.getTrackDefs().find(t=>t.id===voice)?.name || voice;
+        group.append(new Option(kit.label + " · " + name,path));
+      }
+      samplePicker.append(group);
+    }
+    assignSample.disabled = false;
+  }).catch(() => { samplePicker.add(new Option("Biblioteca no disponible","")); });
+  assignSample.addEventListener("click", async () => {
+    assignSample.disabled = true;
+    const project = currentProject;
+    const path = samplePicker.value;
+    const name = samplePicker.selectedOptions[0].textContent;
+    const track = trackPicker.value;
+    try {
+      await audio.init();
+      const response = await fetch(new URL("sounds/" + path,document.baseURI));
+      if (!response.ok) throw new Error("No se pudo cargar la muestra.");
+      const file = new File([await response.blob()], name + ".wav", {type:"audio/wav"});
+      if (currentProject !== project) throw new Error("Cambió el proyecto: no se asignó la muestra.");
+      await sampler.loadSample(track,file);
+      audio.triggerInstrument(track,0,.8);
+      renderSequencerGrid();
+    } catch (error) { showToast(error.message); }
+    finally { assignSample.disabled = false; }
+  });
+
   const inputKitFolder = document.getElementById("input-sample-folder");
   const btnKitImport = document.getElementById("btn-kit-import");
   if (btnKitImport && inputKitFolder) {
@@ -312,7 +387,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const res = await sampler.importKit(files);
         audio.init().then(() => renderSequencerGrid());
-        showToast(`Kit importado (session-only): ${res.imported}/16 voces — ${res.synthesis} mantienen síntesis`);
+        showToast(`Kit importado: ${res.imported} muestras añadidas · ${res.synthesis} voces mantienen síntesis`);
       } catch (err) {
         showToast(`Error al importar kit: ${err.message}`);
       } finally {
@@ -589,8 +664,13 @@ document.addEventListener("DOMContentLoaded", () => {
     showToast("Renderizando audio WAV PCM 16b en navegador...");
     try {
       await audio.init();
-      const bars = Math.max(1, currentProject.stepsCount / 16);
+      const looper = window.fozClipLooper;
+      await looper?.prepare(audio.ctx);
+      const patternBars = Math.max(1, currentProject.stepsCount / 16);
+      const clipBars = Math.max(1,...(looper?.slots || []).filter(c=>c && !c.muted).map(c=>c.bars));
+      const bars = Math.max(patternBars, Math.ceil(clipBars/patternBars));
       const opts = {
+        looper,
         backing: baseLib.exportParams(),
         padFx: currentProject.padFx && currentProject.padFx.inExport ? buildPadFxForExport() : null,
       };
