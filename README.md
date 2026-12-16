@@ -37,16 +37,20 @@ bash start_linux.sh
 
 ## Biblioteca de grabaciones
 
-El selector **Sonidos** del secuenciador ofrece **TR-808 · Analógico** (11 golpes grabados) y **Dusty · Percusión acústica** (10). Se carga solo el kit seleccionado al activar el audio. El navegador recuerda el kit seleccionado; las muestras personales importadas por pista conservan prioridad durante la sesión. Las voces sin grabación mantienen la síntesis original. Selecciona **FoZ Classic · Síntesis** si quieres volver a las 16 voces originales.
+El selector **Sonidos** del secuenciador ofrece **TR-808 · Analógico** (11 golpes grabados) y **Dusty · Percusión acústica** (10). Se carga solo el kit seleccionado al activar el audio. El navegador recuerda el kit seleccionado; las muestras personales importadas o asignadas desde la biblioteca se guardan por proyecto en IndexedDB y tienen prioridad sobre el kit. Las voces sin grabación mantienen la síntesis original. Selecciona **FoZ Classic · Síntesis** si quieres volver a las 16 voces originales.
 
 Las grabaciones se sirven desde la propia app, sin API ni streaming externo. Una vez cargado un kit, el service worker puede conservarlo para uso offline mientras el navegador mantenga el almacenamiento local. Consulta [créditos, licencias y procedencia por archivo](web/sounds/CREDITS.md). El WAV respeta ahora la opción de repetir la base instrumental durante todo el patrón exportado.
+
+## Breaks y Looper
+
+Tres patrones originales editables de 32 pasos: **Breakbeat** (132 BPM), **Jungle** (168 BPM) y **Drum & Bass** (174 BPM). En **Looper**, las mismas secuencias se convierten en loops de percusión de dos compases con el kit acústico, sin usar fragmentos de canciones. Puedes mezclar cuatro pistas con clips de esa biblioteca, archivos importados y la última toma de Voz. Cada pista tiene longitud, volumen y mute; el transporte y el render WAV incluyen los clips. El ajuste a tempo cambia la afinación y no hace estirado independiente. Los clips se guardan por proyecto en IndexedDB, no dentro de los .foz.
 
 ## 2. Módulos y Capacidades Implementadas (v1.2 Pads)
 
 - **🥁 Secuenciador por Pasos (16 voces · 16/32/64 pasos):**
   - Síntesis Web Audio API nativa para **16 voces** (sin licencias ni assets externos): Bombo (Kick 808), Caja (Snare), Palmas (Clap), Hi-Hat Cerrado, Hi-Hat Abierto, Sub-Bajo 808, Aro (Rimshot), **Crash, Ride, Tom Grave, Tom Medio, Cowbell, Snap Trap, Shaker, Stab Dark y Horn Slap**.
   - Velocity por paso (Shift+Clic cicla suave/medio/forte), color por instrumento en pantalla, Mute/Solo y volumen por pista.
-  - **Sample Studio:** carga una muestra local (WAV/MP3/M4A/OGG/FLAC) en cualquier pista y dispara la voz personalizada como el resto (solo vive en memoria de sesión).
+  - **Sample Studio:** carga una muestra local (WAV/MP3/M4A/OGG/FLAC) en cualquier pista y dispara la voz personalizada como el resto (se guarda por proyecto en IndexedDB).
   - Longitud de patrón 16/32/64 pasos, BPM 30–300 y Swing 0–75 % con lookahead scheduling (sin drift).
   - Presets listos para usar: *Boom Bap 90*, *Trap Banger 140*, *Drill 142*, *Lo-Fi 85* + 4 kits nuevos v1.1: *Trap Dark Snap 140*, *Drill Kheap Dark 142*, *Lo-Fi Dusty Stabs 78* y *Cowbell Bounce 96*.
 - **🕹️ Trackpad FX (pad XY en tiempo real):**

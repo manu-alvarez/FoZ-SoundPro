@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FoZ SoundPro — Beatmaker AI Studio v1.2</title>
+  <title>FoZ SoundPro — Beatmaker AI Studio v1.3</title>
   <meta name="description" content="Estación modular de producción musical digital asistida por IA para Rap, Hip Hop, Trap y música electrónica. Kit de 16 voces, Trackpad FX, grabación con beat y bases importadas.">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0a0b10">
@@ -156,6 +156,12 @@
           </button>
         </li>
         <li class="nav-item">
+          <button class="nav-button" data-tab="tab-looper" id="nav-btn-looper">
+            <span class="nav-icon" aria-hidden="true">🔁</span>
+            <span class="nav-text">Looper</span>
+          </button>
+        </li>
+        <li class="nav-item">
           <button class="nav-button" data-tab="tab-ai" id="nav-btn-ai">
             <span class="nav-icon">🤖</span>
             <span class="nav-text">Asistente IA</span>
@@ -188,7 +194,7 @@
         </div>
         <div class="status-row">
           <span class="status-label">Kit:</span>
-          <span class="status-val">16 voces sync</span>
+          <span class="status-val">16 voces · audio y síntesis</span>
         </div>
         <div class="status-row">
           <span class="status-label">Plataformas:</span>
@@ -219,6 +225,14 @@
             </select>
             <small id="recorded-kit-status" role="status">El kit se carga al activar el audio.</small>
           </div>
+          <details class="recorded-kit-picker">
+            <summary>Biblioteca de muestras · asignar un sonido</summary>
+            <label for="library-sample">Muestra</label>
+            <select id="library-sample"></select>
+            <label for="library-track">Pista</label>
+            <select id="library-track"></select>
+            <button type="button" class="btn-action" id="library-assign">Asignar y escuchar</button>
+          </details>
           <!-- Barra de Presets Rápidos (inyectada por JS: 8 kits v1.1) -->
           <div class="preset-quick-bar" id="preset-quick-bar"></div>
         </div>
@@ -255,7 +269,7 @@
 
         <input type="file" id="input-sample-file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.flac" style="display: none;">
         <input type="file" id="input-sample-folder" webkitdirectory directory multiple accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.flac" style="display: none;">
-        <button id="btn-kit-import" class="btn-action" title="Importar kit CC0 (carpeta) — session-only">📂 Kit (carpeta)</button>
+        <button id="btn-kit-import" class="btn-action" title="Importar kit propio (carpeta)">📂 Kit (carpeta)</button>
       </section>
 
       <!-- ================================================================= -->
@@ -579,6 +593,21 @@
       <!-- ================================================================= -->
       <!-- TAB 5: ASISTENTE MUSICAL CON IA LOCAL                             -->
       <!-- ================================================================= -->
+      <section id="tab-looper" class="studio-tab-panel">
+        <div class="panel-header">
+          <div class="panel-title-area">
+            <h2 class="panel-title">Looper · 4 pistas</h2>
+            <p class="panel-description">Carga un break, tu audio o una toma de Voz y pulsa PLAY en el transporte. Los clips se ajustan a los compases y al BPM del beat, cambiando también su afinación. Van incluidos en el WAV y se guardan por proyecto en este navegador; no se adjuntan al archivo .foz.</p>
+          </div>
+        </div>
+        <div class="recorded-kit-picker">
+          <label for="looper-library">Biblioteca de breaks originales</label>
+          <select id="looper-library"></select>
+          <small id="looper-status" role="status">Carga un break de fábrica o tu propio audio.</small>
+        </div>
+        <div id="looper-decks" class="looper-decks"></div>
+      </section>
+
       <section id="tab-ai" class="studio-tab-panel">
         <div class="panel-header">
           <div class="panel-title-area">
@@ -840,6 +869,7 @@
   <script src="js/constants.js"></script>
   <script src="js/audio-engine.js"></script>
   <script src="js/midi-engine.js"></script>
+  <script src="js/breaks.js"></script>
   <script src="js/project-manager.js"></script>
   <script src="js/sequencer.js"></script>
   <script src="js/sampler.js"></script>
@@ -848,6 +878,7 @@
   <script src="js/base-library.js"></script>
   <script src="js/rec-studio.js"></script>
   <script src="js/ai-assistant.js"></script>
+  <script src="js/clip-looper.js"></script>
   <script src="js/app.js"></script>
 
   <!-- Service Worker para soporte offline PWA -->

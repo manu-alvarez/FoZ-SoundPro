@@ -173,7 +173,15 @@ class FoZProjectManager {
 
   getPresets() {
     const V = FoZConstants.DEFAULT_STEPS_COUNT;
+    const breaks = (window.fozBreaks || []).map(({hits,...breakInfo}) => ({
+      ...breakInfo, stepsCount:32,
+      tracks:Object.entries(hits).map(([id, events]) => {
+        const velocity = Object.fromEntries(events);
+        return {id, steps:this._steps(events.map(([i])=>i),32), velocities:this._vels(32,velocity)};
+      }),
+    }));
     return [
+      ...breaks,
       {
         id: "boom_bap_90",
         name: "Boom Bap Clásico (90 BPM)",
@@ -313,8 +321,8 @@ class FoZProjectManager {
     ];
   }
 
-  _steps(indices) {
-    const arr = new Array(FoZConstants.DEFAULT_STEPS_COUNT).fill(false);
+  _steps(indices, length = FoZConstants.DEFAULT_STEPS_COUNT) {
+    const arr = new Array(length).fill(false);
     (indices || []).forEach((i) => { if (i < arr.length) arr[i] = true; });
     return arr;
   }
@@ -325,6 +333,10 @@ class FoZProjectManager {
 
     const proj = this.createNewProject(preset.name, preset.bpm);
     proj.swing = preset.swing;
+    if (preset.stepsCount) {
+      proj.stepsCount = preset.stepsCount;
+      proj.tracks = this.getDefaultTracks(preset.stepsCount);
+    }
 
     preset.tracks.forEach((pt) => {
       const target = proj.tracks.find((t) => t.id === pt.id);

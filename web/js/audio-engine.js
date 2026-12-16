@@ -65,6 +65,7 @@ class FoZAudioEngine {
         await this.ctx.resume();
       }
       await this.recordedKitReady;
+      await window.fozSampler?.prepareUserSamples(this.ctx);
       return;
     }
 
@@ -148,6 +149,7 @@ class FoZAudioEngine {
         window.dispatchEvent(new Event("foz-recorded-kit-unavailable"));
       });
       await this.recordedKitReady;
+      await sampler.prepareUserSamples(this.ctx);
     }
   }
 
@@ -1158,6 +1160,8 @@ class FoZAudioEngine {
     // ------------------------------------------------------------------
     // Programar notas del patrón (síntesis idéntica al modo en vivo)
     // ------------------------------------------------------------------
+    opts.looper?.renderOffline(offlineCtx,offlineComp,patternDuration,bpm);
+
     for (let r = 0; r < repeatBars; r++) {
       const barOffset = r * barDuration;
 

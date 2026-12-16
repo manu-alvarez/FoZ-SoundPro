@@ -30,6 +30,13 @@ class FoZSequencer {
   }
 
   setProject(project) {
+    if (project?.id !== this.project?.id) {
+      this.stop();
+      if (project?.id) {
+        window.fozClipLooper?.setProject(project);
+        window.fozSampler?.useProject(project,this.audio.ctx);
+      }
+    }
     this.project = project;
     this.currentStep = 0;
     this._syncFxBusToBpm();
@@ -42,6 +49,8 @@ class FoZSequencer {
 
   async start() {
     await this.audio.init();
+    try { await window.fozClipLooper?.prepare(this.audio.ctx); }
+    catch { window.fozClipLooper?.say("Uno de los clips no es compatible con este navegador."); }
 
     if (this.isPlaying) return;
     this.isPlaying = true;
@@ -57,6 +66,7 @@ class FoZSequencer {
   stop() {
     if (!this.isPlaying) return;
     this.isPlaying = false;
+    window.fozClipLooper?.stop();
     clearInterval(this.timerId);
     this.timerId = null;
     this.currentStep = 0;
@@ -68,6 +78,7 @@ class FoZSequencer {
   pause() {
     if (!this.isPlaying) return;
     this.isPlaying = false;
+    window.fozClipLooper?.stop();
     clearInterval(this.timerId);
     this.timerId = null;
 
@@ -93,6 +104,7 @@ class FoZSequencer {
 
   _scheduleStep(stepNumber, time) {
     if (!this.project || !this.project.tracks) return;
+    if (stepNumber % 16 === 0) window.fozClipLooper?.scheduleBar(time,this.project.bpm,this.audio);
 
     const hasSolo = this.project.tracks.some((t) => t.solo);
 

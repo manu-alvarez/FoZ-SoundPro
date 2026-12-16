@@ -9,8 +9,7 @@
  *    el OfflineAudioContext no se usa para decodificar por compatibilidad).
  *  - El resampleo entre buffer y contexto lo resuelve la propia spec de
  *    AudioBufferSourceNode (playbackRate 1), sin conversión manual.
- *  - Las muestras viven SOLO en memoria de la sesión (regla 11: nada de audio
- *    pesado en Git ni persistido en LocalStorage/.foz).
+ *  - Los archivos de usuario se guardan por proyecto en IndexedDB, no en Git ni .foz.
  */
 
 class FoZSampler {
@@ -37,12 +36,17 @@ class FoZSampler {
     return this.kitSamples.size;
   }
 
-  async fetchRecordedVoices(id, ctx) {
+  async getCatalog() {
     if (!this.catalog) {
       const response = await fetch("./sounds/kits.json");
       if (!response.ok) throw new Error("Biblioteca de sonidos no disponible.");
       this.catalog = await response.json();
     }
+    return this.catalog;
+  }
+
+  async fetchRecordedVoices(id, ctx) {
+    await this.getCatalog();
     const kit = this.catalog[id];
     if (!kit || !kit.voices) throw new Error("Kit sin grabaciones.");
     return Promise.all(Object.entries(kit.voices).map(async ([track, path]) => {
@@ -52,6 +56,70 @@ class FoZSampler {
       const buffer = await ctx.decodeAudioData(data);
       return [track, { buffer, name: kit.label + " · " + track }];
     }));
+  }
+
+  useProject(project, ctx) {
+    this.projectId = project.id;
+    this.samples.clear();
+    this.restoredProject = null;
+    this.restoring = null;
+    if (ctx) this.prepareUserSamples(ctx);
+  }
+
+  async sampleDb() {
+    if (!this.dbPromise) this.dbPromise = new Promise((resolve,reject) => {
+      const request = indexedDB.open("foz-user-samples",1);
+      request.onupgradeneeded = () => request.result.createObjectStore("projects");
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    }).catch(err => { this.dbPromise = null; throw err; });
+    return this.dbPromise;
+  }
+
+  async sampleTransaction(projectId, payload) {
+    const db = await this.sampleDb();
+    return new Promise((resolve,reject) => {
+      const tx = db.transaction("projects", payload ? "readwrite" : "readonly");
+      const store = tx.objectStore("projects");
+      const request = payload ? store.put(payload,projectId) : store.get(projectId);
+      tx.oncomplete = () => resolve(request.result);
+      tx.onabort = tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  prepareUserSamples(ctx) {
+    const id = this.projectId;
+    if (!id || id === this.restoredProject) return Promise.resolve();
+    if (this.restoring) return this.restoring;
+    const generation = this.restoring = this.sampleTransaction(id).then(async entries => {
+      const decoded = await Promise.all((entries || []).map(async ([track,file]) => {
+        try {
+          const buffer = await ctx.decodeAudioData(await file.arrayBuffer());
+          return [track,{buffer,file,name:file.name,duration:buffer.duration,sampleRate:buffer.sampleRate}];
+        } catch { return null; }
+      }));
+      if (this.restoring !== generation) return;
+      this.samples = new Map(decoded.filter(Boolean));
+      this.restoredProject = id;
+      window.dispatchEvent(new Event("foz-user-samples-ready"));
+    }).catch(() => {
+      if (this.restoring === generation) {
+        this.restoredProject = id;
+        window.dispatchEvent(new Event("foz-sample-storage-unavailable"));
+      }
+    }).finally(() => { if (this.restoring === generation) this.restoring = null; });
+    return generation;
+  }
+
+  async saveUserSamples() {
+    const id = this.projectId;
+    if (!id) return false;
+    const entries = Array.from(this.samples,([track,value]) => [track,value.file]).filter(([,file])=>file);
+    try { await this.sampleTransaction(id,entries); return true; }
+    catch {
+      window.dispatchEvent(new Event("foz-sample-storage-unavailable"));
+      return false;
+    }
   }
 
   isSupportedAudioFile(file) {
@@ -66,7 +134,11 @@ class FoZSampler {
       throw new Error("Formato no admitido. Usa WAV, MP3, M4A, AAC, OGG o FLAC.");
     }
 
+    const projectId = this.projectId;
     await engine.init();
+    await this.prepareUserSamples(engine.ctx);
+    if (file.size > 4 * 1024 * 1024) throw new Error("Límite de 4 MB por muestra.");
+    if (this.projectId !== projectId) throw new Error("Cambió el proyecto; no se importó la muestra.");
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = await new Promise((resolve, reject) => {
@@ -75,14 +147,18 @@ class FoZSampler {
       });
     });
 
+    if (this.projectId !== projectId) throw new Error("Cambió el proyecto; no se importó la muestra.");
+    if (buffer.duration > 15) throw new Error("Para audio de más de 15 segundos, usa el Looper.");
     this.samples.set(trackId, {
+      file,
       buffer: buffer,
       name: file.name,
       duration: buffer.duration,
       sampleRate: buffer.sampleRate,
     });
 
-    return this.samples.get(trackId);
+    const saved = await this.saveUserSamples();
+    return {...this.samples.get(trackId), saved};
   }
 
   hasSample(trackId) {
@@ -128,12 +204,13 @@ class FoZSampler {
         catch (e) { skipped++; }
       }
     }
-    synthesis = 5;
-    return {imported, skipped, synthesis, total: imported + synthesis};
+    synthesis = window.fozProjectManager.getTrackDefs().filter(({id})=>!this.hasSample(id)).length;
+    return {imported, skipped, synthesis};
   }
 
   clearSample(trackId) {
     this.samples.delete(trackId);
+    return this.saveUserSamples();
   }
 
   /**
