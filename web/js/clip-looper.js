@@ -425,7 +425,7 @@ class FoZClipLooper {
       listen.disabled=true;
       try {
         const {file}=await this.factory(id);
-        if(choices.value!==id) return;
+        if(choices.value!==id||window.fozAudioEngine.panicOn) return;
         const url=URL.createObjectURL(file), player=new Audio(url);
         this.previewPlayer={url,player};
         player.volume=.72;

@@ -63,7 +63,7 @@
           this.range(line,n,-15,15,.5,c.eq[i],v=>c.eq[i]=v);
           this.toggle(line,"Kill "+n.toLowerCase(),c.kill[i],v=>c.kill[i]=v);eq.append(line);
         });extra.append(eq);
-        for(const [k,n] of [["reverb","Reverb"],["delay","Delay"],["duck","Ducking · bombo"]])
+        for(const [k,n] of (id==="vocal"?[["duck","Ducking · bombo"]]:[["reverb","Reverb"],["delay","Delay"],["duck","Ducking · bombo"]]))
           this.range(extra,n,0,1,.05,c[k],v=>c[k]=v,n=>Math.round(n*100)+" %");
         strip.append(extra);strips.append(strip);
       }

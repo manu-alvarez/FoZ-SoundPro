@@ -70,6 +70,7 @@ class FoZSequencer {
     if (!this.isPlaying) return;
     this.isPlaying = false;
     window.fozClipLooper?.stop();
+    window.fozSynth?.stop();
     clearInterval(this.timerId);
     this.timerId = null;
     this.currentStep = 0;
@@ -82,6 +83,7 @@ class FoZSequencer {
     if (!this.isPlaying) return;
     this.isPlaying = false;
     window.fozClipLooper?.stop();
+    window.fozSynth?.stop();
     clearInterval(this.timerId);
     this.timerId = null;
 
@@ -110,6 +112,7 @@ class FoZSequencer {
     if (!this.project || !this.project.tracks) return;
     if (stepNumber % 16 === 0) window.fozClipLooper?.scheduleBar(time,this.project.bpm,this.audio);
 
+    window.fozSynth?.schedule(stepNumber,time,this.project.bpm);
     const hasSolo = this.project.tracks.some((t) => t.solo);
 
     this.project.tracks.forEach((track) => {

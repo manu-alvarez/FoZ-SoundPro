@@ -124,8 +124,8 @@ class FoZAudioEngine {
     // Analizador visual para espectro/osciloscopio
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 256;
-    this.studioMix = FoZMix.makeMix(this.ctx, this.masterCompressor);
     this.studioMaster = FoZMix.makeMaster(this.ctx, this.analyser, true);
+    this.studioMix = FoZMix.makeMix(this.ctx, this.masterCompressor, this.studioMaster.input);
     this.setStudioMix(this.studioSettings || FoZMix.normalize(), true);
     if (this.panicOn) this.studioMaster.gate.gain.value=0;
 
@@ -135,7 +135,7 @@ class FoZAudioEngine {
     this.padFilter.connect(this.padShaper);
     this.padShaper.connect(this.padPostGain);
     this.padPostGain.connect(this.studioMaster.input);
-    this.analyser.connect(this.ctx.destination);
+    this._makeStudioOutput();
 
     this.padPostGain.connect(this.padSendGain);
     this.padSendGain.connect(this.padDelay);
@@ -182,6 +182,27 @@ class FoZAudioEngine {
     return this._noiseBufferFor(context || this.ctx);
   }
 
+  _makeStudioOutput() {
+    const c=this.ctx,make=(v)=>{const a=c.createGain();a.gain.value=v;return a;};
+    const stereo=make(1),splitGain=make(0),cue=make(.55), cueGate=make(1);
+    const mono=(n)=>{n.channelCount=1;n.channelCountMode="explicit";return n;};
+    const merger=c.createChannelMerger(2), left=mono(make(1)),right=mono(make(1));
+    this.analyser.connect(stereo);stereo.connect(c.destination);
+    this.analyser.connect(left);left.connect(merger,0,0);
+    cue.connect(cueGate);cueGate.connect(right);
+    const limit=c.createWaveShaper();limit.curve=new Float32Array([-FoZMix.ceiling,0,FoZMix.ceiling]);
+    right.connect(limit);limit.connect(merger,0,1);
+    merger.connect(splitGain);splitGain.connect(c.destination);
+    this.studioOutput={stereo,splitGain,cue,cueGate};
+  }
+
+  setStudioSplit(on) {
+    if(!this.studioOutput)return;
+    const t=this.ctx.currentTime;
+    this.studioOutput.stereo.gain.setTargetAtTime(on?0:1,t,.009);
+    this.studioOutput.splitGain.gain.setTargetAtTime(on?1:0,t,.009);
+  }
+
   channel(id) { return this.studioMix?.nodes[id]?.input || this.masterCompressor; }
 
   setStudioMix(settings, immediate=false) {
@@ -195,6 +216,7 @@ class FoZAudioEngine {
     if(!this.ctx)return;
     const t=this.ctx.currentTime;
     this.studioMaster.silence(on);
+    this.studioOutput?.cueGate.gain.setTargetAtTime(on?0:1,t,.005);
     this.padEchoWet.gain.cancelScheduledValues(t);
     if(on) {
       this.padSendGain.gain.setTargetAtTime(0,t,.005);
@@ -1080,7 +1102,8 @@ class FoZAudioEngine {
 
     const backing = opts.backing || null;
     const backingDuration = backing ? (backing.loop ? patternDuration : backing.buffer.duration) : 0;
-    const totalDuration = Math.max(patternDuration, backingDuration) + 1.0;
+    const hasSynth=opts.synth!==false&&projectData.studio?.synth?.notes?.length;
+    const totalDuration = Math.max(patternDuration, backingDuration) + (hasSynth?2.3:1.0);
 
     const OfflineCtxClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OfflineCtxClass) {
@@ -1178,6 +1201,7 @@ class FoZAudioEngine {
     // Programar notas del patrón (síntesis idéntica al modo en vivo)
     // ------------------------------------------------------------------
     opts.looper?.renderOffline(offlineCtx,mix.nodes.looper.input,patternDuration,bpm);
+    if(hasSynth)window.FoZSynth?.renderOffline(offlineCtx,mix.nodes.synth.input,projectData,repeatBars);
 
     for (let r = 0; r < repeatBars; r++) {
       const barOffset = r * barDuration;

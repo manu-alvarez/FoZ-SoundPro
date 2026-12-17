@@ -5,30 +5,37 @@
  * de la estación de producción musical sin conexión a Internet.
  */
 
-const CACHE_NAME = "foz-soundpro-v1.6.0";
+const CACHE_NAME = "foz-soundpro-v1.7.0";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
-  "./css/style.css?v=1.6.0",
-  "./js/constants.js?v=1.6.0",
-  "./js/studio-mix.js?v=1.6.0",
-  "./js/studio-mix-ui.js?v=1.6.0",
-  "./js/audio-engine.js?v=1.6.0",
+  "./css/style.css?v=1.7.0",
+  "./js/constants.js?v=1.7.0",
+  "./js/studio-mix.js?v=1.7.0",
+  "./js/studio-mix-ui.js?v=1.7.0",
+  "./js/studio-store.js?v=1.7.0",
+  "./js/studio-dj.js?v=1.7.0",
+  "./js/studio-live.js?v=1.7.0",
+  "./workers/mixtape-capture.js",
+  "./js/studio-synth.js?v=1.7.0",
+  "./workers/track-analysis.js",
+  "./workers/deck-stretch.js",
+  "./js/audio-engine.js?v=1.7.0",
   "./js/midi-engine.js",
   "./js/breaks.js",
-  "./js/project-manager.js?v=1.6.0",
-  "./js/sequencer.js?v=1.6.0",
+  "./js/project-manager.js?v=1.7.0",
+  "./js/sequencer.js?v=1.7.0",
   "./js/sampler.js?v=1.5.1",
   "./sounds/kits.json?v=1.5.1",
   "./sounds/sample-bank.json?v=1.5.1",
   "./js/trackpad.js",
-  "./js/pads.js?v=1.6.0",
-  "./js/base-library.js?v=1.6.0",
-  "./js/rec-studio.js?v=1.6.0",
+  "./js/pads.js?v=1.7.0",
+  "./js/base-library.js?v=1.7.0",
+  "./js/rec-studio.js?v=1.7.0",
   "./js/ai-assistant.js",
-  "./js/clip-looper.js?v=1.6.0",
-  "./js/sound-library.js?v=1.5.1",
-  "./js/app.js?v=1.6.0",
+  "./js/clip-looper.js?v=1.7.0",
+  "./js/sound-library.js?v=1.7.0",
+  "./js/app.js?v=1.7.0",
   "./manifest.json",
   "./icons/logo.svg",
   "./icons/icon-192.png",
@@ -39,8 +46,18 @@ const ASSETS_TO_CACHE = [
 // Instalación: Precargar recursos esenciales
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
+    caches.open(CACHE_NAME).then(async cache => {
+      await cache.addAll(ASSETS_TO_CACHE);
+      // Make the factory library usable even if no kit was opened before going offline.
+      try {
+        const [kits,bank]=await Promise.all([
+          cache.match("./sounds/kits.json?v=1.5.1").then(r=>r.json()),
+          cache.match("./sounds/sample-bank.json?v=1.5.1").then(r=>r.json())
+        ]);
+        const media=[...new Set([...Object.values(kits).flatMap(k=>Object.values(k.voices)),...bank.map(t=>t.file)])];
+        for(let i=0;i<media.length;i+=8)
+          await Promise.allSettled(media.slice(i,i+8).filter(f=>/^[a-z0-9_/-]+\.(wav|mp3)$/i.test(f)).map(f=>cache.add("./sounds/"+f)));
+      } catch { /* The core and local files work even when storage is constrained. */ }
     }).then(() => self.skipWaiting())
   );
 });
@@ -62,9 +79,9 @@ self.addEventListener("activate", (event) => {
 
 // Navegación: red primero. Recursos versionados: caché primero.
 self.addEventListener("fetch", (event) => {
-  // Ignorar peticiones a APIs locales de Ollama / Bridge (http://127.0.0.1:*)
+  // Never cache AI/API calls, authenticated third-party requests or non-GET traffic.
   const url = new URL(event.request.url);
-  if (url.port === "8765" || url.port === "11434") {
+  if (event.request.method!=="GET" || url.origin!==self.location.origin || !url.href.startsWith(self.registration.scope)) {
     return;
   }
 

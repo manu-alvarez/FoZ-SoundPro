@@ -158,22 +158,34 @@ class FoZMidiEngine {
     // ---------------------------------------------------------------------
     // Ensamblado SMF1
     // ---------------------------------------------------------------------
-    const chunk0 = this._serializeTrackChunk(track0Events);
-    const chunk1 = this._serializeTrackChunk(track1Events);
+    const chunks=[this._serializeTrackChunk(track0Events),this._serializeTrackChunk(track1Events)];
+    const notes=window.FoZSynth?.state(projectData.studio?.synth).notes || [];
+    for(const [part,ch,title] of [["lead",0,"FoZ Synth Melody"],["bass",1,"FoZ Synth Bass"]]){
+      const group=notes.filter(n=>n.part===part&&n.step<stepsCount);
+      if(!group.length)continue;
+      const name=[...new TextEncoder().encode(title)],events=[{tick:0,data:[0xff,0x03,name.length,...name]}];
+      let end=totalTicks;
+      for(let r=0;r<repeatBars;r++)for(const n of group){
+        const swing=n.step%2?Math.round(ticksPerStep*(projectData.swing||0)*FoZConstants.SWING_FACTOR):0;
+        const t=r*ticksPerBar+n.step*ticksPerStep+swing;
+        const until=t+n.len*ticksPerStep;
+        events.push({tick:t,priority:5,data:[0x90|ch,n.n,Math.round(n.v*127)]},{tick:until,priority:4,data:[0x80|ch,n.n,0]});
+        end=Math.max(end,until);
+      }
+      events.push({tick:end,priority:99,data:[0xff,0x2f,0]});chunks.push(this._serializeTrackChunk(events));
+    }
 
     const header = new Uint8Array([
       0x4d, 0x54, 0x68, 0x64, // 'MThd'
       0x00, 0x00, 0x00, 0x06,
       0x00, 0x01,             // Formato 1
-      0x00, 0x02,             // 2 pistas
+      (chunks.length>>8)&0xff,chunks.length&0xff,
       (ppq >> 8) & 0xff, ppq & 0xff, // 480 PPQ
     ]);
 
-    const totalBytes = header.length + chunk0.length + chunk1.length;
-    const fullMidi = new Uint8Array(totalBytes);
-    fullMidi.set(header, 0);
-    fullMidi.set(chunk0, header.length);
-    fullMidi.set(chunk1, header.length + chunk0.length);
+    const fullMidi = new Uint8Array(header.length+chunks.reduce((n,c)=>n+c.length,0));
+    fullMidi.set(header,0);
+    let offset=header.length;for(const c of chunks){fullMidi.set(c,offset);offset+=c.length;}
 
     return new Blob([fullMidi], { type: "audio/midi" });
   }

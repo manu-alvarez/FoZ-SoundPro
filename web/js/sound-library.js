@@ -74,7 +74,7 @@ window.fozSoundLibrary = {
     document.getElementById("library-stop").onclick=()=>this.stop();
     audition.onclick=async ()=>{
       this.stop();
-      const row=chosen(); if(!row)return;
+      const row=chosen(); if(!row||audio.panicOn)return;
       const url=row.blob?URL.createObjectURL(row.blob):new URL("sounds/"+row.file,document.baseURI).href;
       const player=new Audio(url);
       this.player={url,audio:player}; player.volume=.72;
