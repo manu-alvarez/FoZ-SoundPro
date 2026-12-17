@@ -1,11 +1,11 @@
-# FoZ SoundPro — estudio Pro v1.7
+# FoZ SoundPro — estudio Pro v1.7.1
 
 [Abre el estudio](https://manuelalvarez.dev/FoZ-SoundPro/). La URL de GitHub Pages redirige aquí. Usa HTTPS o el servidor de los lanzadores; abrir el archivo HTML suelto no equivale a instalar la PWA.
 
 ## Flujo rápido
 
 1. **Mixer / EQ:** pon un beat o golpea pads, baja el canal que sobresalga y ajusta el espectro y la curva. Los controles de salida y el WAV incluyen protección de pico; **PANIC** silencia todo hasta rearmar.
-2. **DJ Decks:** carga dos pistas, reutiliza la base activa o renderiza un beat al plato. Corrige el tempo detectado antes de sincronizar. Arrastra el vinilo para scratch y usa Hot Cues o Auto Loop. **Salida dividida** separa master (L) y PFL (R) en el mismo dispositivo.
+2. **DJ Decks:** carga dos pistas, reutiliza la base activa, renderiza un beat o captura un compás del Secuenciador/Looper en vivo. Corrige el tempo detectado antes de sincronizar. Arrastra el vinilo para scratch y usa Hot Cues o Auto Loop. **Salida dividida** separa master (L) y PFL (R) en el mismo dispositivo.
 3. **Synth Lab:** elige un patch, toca el teclado o dibuja en Piano Roll. Usa las páginas de 16 casillas cuando el transporte tenga 32 o 64 pasos. Shift + clic permite editar duración y velocidad.
 4. **Directo / MIDI:** graba el master tal como se oye y descarga la toma; no incluye PFL. Para MIDI Learn activa el modo, toca un control compatible y mueve el controlador. Usa **Enviar muestra** para reutilizar un clip o frase.
 5. **Secuenciador → Capas y efectos del WAV:** elige beat, Looper, Base, Synth, Trackpad y Mixer. El MIDI añade pistas melódicas y de bajo si existen. Para grabar el scratching o las notas que aún no estén secuenciadas, usa Mixtape.
@@ -62,4 +62,4 @@ Voz monitorizada → su canal → entrada del master (fuera de la toma del beat)
 
 ## Fuera de esta versión
 
-Scratch con ring-buffer Worklet, captura continua del bus en un plato (hoy: render/clip), alineación avanzada de fase, aislamiento total de bandas DJ mediante crossover dedicado, FX DJ de nivel DVS, mono legato completo, oscilador pink noise, FM/ring mod, matriz de modulación libre, edición de notas por arrastre, separación neuronal de stems y paquete de sesión que incluya todos los binarios. Los módulos anteriores y su biblioteca permanecen.
+Scratch con ring-buffer Worklet, captura continua del bus en un plato (hoy: captura acotada de un compás), alineación avanzada de fase, FX DJ de nivel DVS, mono legato completo, FM, matriz de modulación libre, edición de notas por arrastre, separación neuronal de stems y paquete de sesión que incluya todos los binarios. Los módulos anteriores y su biblioteca permanecen.

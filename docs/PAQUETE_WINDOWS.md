@@ -8,7 +8,7 @@ Desde la raíz del repositorio, ejecuta el [empaquetador](../scripts/automation/
 python3 scripts/automation/build_portable_zip.py
 ```
 
-Copia `dist/FoZ_SoundPro_Portable_v1.7.zip` y su archivo `.sha256` al equipo de destino. En PowerShell, `Get-FileHash .\FoZ_SoundPro_Portable_v1.7.zip -Algorithm SHA256` permite comparar la huella con la que generó el empaquetador.
+Copia `dist/FoZ_SoundPro_Portable_v1.7.1.zip` y su archivo `.sha256` al equipo de destino. En PowerShell, `Get-FileHash .\FoZ_SoundPro_Portable_v1.7.1.zip -Algorithm SHA256` permite comparar la huella con la que generó el empaquetador.
 
 ## Abrir el estudio
 
