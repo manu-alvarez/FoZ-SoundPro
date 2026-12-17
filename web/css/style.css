@@ -2132,3 +2132,12 @@ input[type="range"]::-webkit-slider-thumb {
 .pro-strip-eq .pro-range {flex:1}
 .pro-strip-eq .pro-toggle {font-size:.65rem}
 @media (max-width:560px) { .pro-strips {grid-template-columns:repeat(2,minmax(0,1fr))} .pro-spectrum{height:170px} }
+.dj-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:.8rem}
+.dj-card .pro-toggle-row {margin:.65rem 0}
+.dj-card input[type=number] {max-width:5.5rem;color:#ebf3ff;background:#15263e;border:1px solid #364d6b;border-radius:.45rem;padding:.45rem}
+.dj-card input[type=file] {max-width:100%}
+.dj-platter,.dj-wave {width:100%;display:block;touch-action:none;cursor:grab}
+.dj-platter {height:clamp(195px,31vw,310px)}
+.dj-platter:active {cursor:grabbing}
+.dj-wave {height:68px;cursor:crosshair;margin:.65rem 0}
+.dj-card output {font-variant-numeric:tabular-nums;color:#ffcb78;font-size:.76rem}

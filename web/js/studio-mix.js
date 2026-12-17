@@ -65,7 +65,7 @@
     return c;
   }
   // Recreate rather than reopen old delay lines after PANIC.
-  function makeMix(ctx, destination) {
+  function makeMix(ctx, destination, vocalDestination=destination) {
     const bus=gain(ctx),auxIn=gain(ctx),reverbIn=gain(ctx),delayIn=gain(ctx);
     const reverb=ctx.createConvolver(), delay=ctx.createDelay(1.5);
     delay.delayTime.value=.25;
@@ -96,9 +96,9 @@
       mid.connect(kills[1]);high.connect(kills[2]);
       for(const k of kills)k.connect(wet);
       wet.connect(sum);
-      chain(sum,level,pan,duck,bus);
+      chain(sum,level,pan,duck,id==="vocal"?vocalDestination:bus);
       const rv=gain(ctx,0),dl=gain(ctx,0),m=meter(ctx,512);
-      chain(duck,rv,reverbIn);chain(duck,dl,delayIn);duck.connect(m.node);
+      if(id!=="vocal"){chain(duck,rv,reverbIn);chain(duck,dl,delayIn);}duck.connect(m.node);
       nodes[id]={input,trim,eq,level,pan,duck,dry,wet,kills,rv,dl,m};
     }
     let settings=normalize();

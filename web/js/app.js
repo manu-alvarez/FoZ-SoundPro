@@ -59,6 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const navButtons = document.querySelectorAll(".nav-button");
   const tabPanels = document.querySelectorAll(".studio-tab-panel");
   window.fozMixerUI.mount(document.getElementById("tab-mixer"),()=>projMgr.saveCurrentProject(currentProject));
+  window.fozDJ.mount(document.getElementById("tab-dj"),()=>projMgr.saveCurrentProject(currentProject));
   const panicButton=document.getElementById("btn-panic");
   panicButton.onclick=()=>{
     const on=!audio.panicOn;
@@ -1602,6 +1603,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function refreshProjectUI() {
     window.fozMixerUI.use(currentProject);
+    window.fozDJ.use(currentProject);
     projectNameInput.value = currentProject.name;
     updateTransportUI();
     renderSequencerGrid();

@@ -26,6 +26,19 @@ async function smoke(){
  const muted=new DataView(await (await audio.exportPatternToWavBlob(p,1)).arrayBuffer());
  let nonzero=0;for(let i=44;i+1<muted.byteLength;i+=2)nonzero|=muted.getInt16(i,true);
  expect(nonzero===0,'offline mute leaked');
+ if(f.fozDJ){
+  d.querySelector('#nav-btn-dj').click();
+  const deck=f.fozDJ.decks.A;
+  await deck.prepare();
+  const b=audio.ctx.createBuffer(1,44100,44100);
+  const channel=b.getChannelData(0);for(let i=0;i<channel.length;i++)channel[i]=i/channel.length;
+  expect(deck.install(b,'Fixture'),'Deck install');
+  deck.start(.6,-2,.05);
+  expect(deck.voice?.rate===-2 && deck.voice.node.buffer.getChannelData(0)[0]>.9,'Deck reverse PCM');
+  deck.stop();deck.s.bpm=120;deck.flipLoop(.25,.75);deck.start(.3);
+  expect(deck.voice.node.loop && deck.voice.node.loopEnd===.75,'Deck loop');
+  f.fozDJ.s.x=1;deck.apply();expect(f.fozDJ.cross()[0]<.001,'DJ crossfader');
+ }
  d.querySelector('#btn-panic').click();
  expect(audio.panicOn && d.querySelector('#btn-panic').getAttribute('aria-pressed')==='true','PANIC state');
  result.textContent='PASS Mixer, legacy project, WAV peak '+peak.toFixed(5)+', mute and PANIC';
