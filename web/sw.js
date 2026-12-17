@@ -34,7 +34,7 @@ const ASSETS_TO_CACHE = [
   "./js/rec-studio.js?v=1.7.0",
   "./js/ai-assistant.js",
   "./js/clip-looper.js?v=1.7.0",
-  "./js/sound-library.js?v=1.5.1",
+  "./js/sound-library.js?v=1.7.0",
   "./js/app.js?v=1.7.0",
   "./manifest.json",
   "./icons/logo.svg",

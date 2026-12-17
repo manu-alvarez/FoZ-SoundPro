@@ -86,12 +86,15 @@ document.addEventListener("DOMContentLoaded", () => {
     ui.changed();ui.render();document.getElementById("nav-btn-mixer").click();
   };
   const panicButton=document.getElementById("btn-panic");
+  document.addEventListener("play",event=>{if(audio.panicOn&&event.target instanceof HTMLMediaElement)event.target.pause();},true);
   panicButton.onclick=()=>{
     const on=!audio.panicOn;
     audio.panic(on);
     if(on){
       seq.stop();baseLib.stopLive();
       window.fozClipLooper?.stop();
+      window.fozSoundLibrary?.stop();
+      document.querySelectorAll("audio").forEach(player=>player.pause());
       window.dispatchEvent(new Event("foz-panic"));
     }
     panicButton.setAttribute("aria-pressed",String(on));
