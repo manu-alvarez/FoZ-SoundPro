@@ -2141,3 +2141,17 @@ input[type="range"]::-webkit-slider-thumb {
 .dj-platter:active {cursor:grabbing}
 .dj-wave {height:68px;cursor:crosshair;margin:.65rem 0}
 .dj-card output {font-variant-numeric:tabular-nums;color:#ffcb78;font-size:.76rem}
+.pro-select {display:grid;gap:.22rem;font-size:.73rem;color:#cfe0f8}
+.studio-piano {display:flex;gap:.16rem;overflow:auto;padding:.6rem 0;overscroll-behavior-x:contain}
+.studio-key {min-width:2.1rem;flex:1;min-height:6rem;display:flex;align-items:end;justify-content:center;touch-action:none;border-radius:.25rem;padding-bottom:.35rem;border:1px solid #7d9bb8;color:#091221;background:#e1eeff}
+.studio-key.black {background:#294468;color:#e3efff}
+.studio-key.held {background:#42ead7;color:#091221}
+.studio-roll-wrap {overflow:auto;margin:.65rem 0}
+.studio-roll {display:grid;grid-template-columns:2.8rem repeat(var(--roll-cols,16),minmax(1.7rem,1fr));gap:2px;min-width:31rem}
+.studio-roll small {text-align:center;align-content:center;color:#a7bacd}
+.studio-roll .studio-root-note {color:#ffcb78;font-weight:bold}
+.studio-step {height:1.32rem;background:#16253e;border:1px solid #303e59;border-radius:.2rem}
+.studio-step.beat-head {border-left:2px solid #7991b3}
+.studio-step[aria-pressed=true] {background:#42ead7;opacity:calc(.48 + var(--velocity,.8)*.52)}
+.studio-step.studio-tail:not([aria-pressed=true]) {background:#22656d}
+#tab-synth input[type=number] {margin-left:.5rem;width:4.7rem;color:#e3efff;background:#15263e;border:1px solid #364d6b;border-radius:.35rem;padding:.3rem}

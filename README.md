@@ -45,6 +45,15 @@ Las grabaciones se sirven desde la propia app, sin API ni streaming externo. Una
 
 Tres patrones originales editables de 32 pasos: **Breakbeat** (132 BPM), **Jungle** (168 BPM) y **Drum & Bass** (174 BPM). En **Looper**, las mismas secuencias se convierten en loops de percusión de dos compases con el kit acústico, sin usar fragmentos de canciones. Puedes mezclar clips de esa biblioteca, archivos importados y la última toma de Voz. Cada pista tiene longitud, volumen y mute; el transporte y el render WAV incluyen los clips. El ajuste a tempo cambia la afinación y no hace estirado independiente. Los clips se guardan por proyecto en IndexedDB, no dentro de los .foz.
 
+## Estudio Pro v1.7
+
+- **Mixer / EQ:** canales de fuentes, isolator, envíos, compresión multibanda, espectro y protección de pico. **PANIC** silencia la salida.
+- **DJ Decks:** dos archivos locales, scratch hacia delante/atrás, cues, loops, sincronización estimada, Key Lock WSOLA, crossfader y salida dividida.
+- **Synth Lab:** 16 patches, arpegiador, teclado táctil/MIDI y Piano Roll exportable.
+- **Directo / MIDI:** grabación del master en WAV de 16/24 bits, reasignación MIDI y resampling. Los archivos grandes se quedan en IndexedDB.
+
+Consulta la [guía del estudio Pro](docs/STUDIO_PRO.md) para el grafo, las limitaciones y la prueba en móvil.
+
 ## Kits y grabaciones v1.5
 
 El selector **Sonidos** contiene **15 kits**, incluido el motor clásico sintetizado. La biblioteca suma **129 grabaciones distintas**: baterías acústicas y electrónicas, percusión, instrumentos tonales y efectos. Las grabaciones nuevas proceden de Versilian Community Sample Library (CC0) y se cargan cuando las necesitas. Los créditos están en [web/sounds/CREDITS.md](web/sounds/CREDITS.md).
@@ -112,7 +121,7 @@ Busca por instrumento o colección, **Escuchar** no cambia el beat y **Asignar**
 
 Para trasladar la estación a otro equipo Windows sin instalar herramientas de compilación ni entornos pesados:
 
-Desde la raíz del repositorio, ejecuta `python3 scripts/automation/build_portable_zip.py`. El script genera el ZIP v1.2 y su suma SHA-256 en `dist/`. Consulta la [guía de Windows](docs/PAQUETE_WINDOWS.md) para trasladarlo al equipo de destino.
+Desde la raíz del repositorio, ejecuta `python3 scripts/automation/build_portable_zip.py`. El script genera el ZIP v1.7 y su suma SHA-256 en `dist/`. Consulta la [guía de Windows](docs/PAQUETE_WINDOWS.md) para trasladarlo al equipo de destino.
 
 ---
 

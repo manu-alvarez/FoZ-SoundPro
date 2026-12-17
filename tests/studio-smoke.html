@@ -38,10 +38,47 @@ async function smoke(){
   deck.stop();deck.s.bpm=120;deck.flipLoop(.25,.75);deck.start(.3);
   expect(deck.voice.node.loop && deck.voice.node.loopEnd===.75,'Deck loop');
   f.fozDJ.s.x=1;deck.apply();expect(f.fozDJ.cross()[0]<.001,'DJ crossfader');
+  const worker=new f.Worker(new URL('workers/deck-stretch.js',d.baseURI));
+  const wave=Float32Array.from({length:22050},(_,i)=>.3*Math.sin(2*Math.PI*440*i/22050));
+  const stretched=await new Promise((resolve,reject)=>{
+    worker.onmessage=e=>resolve(e.data.channels?.[0]);worker.onerror=reject;
+    worker.postMessage({channels:[wave],ratio:1.13,length:wave.length,rate:22050},[wave.buffer]);
+  });worker.terminate();
+  expect(stretched?.length===19514,'Key Lock length');
+  let crosses=0;for(let i=1001;i<11000;i++)if(stretched[i]>=0&&stretched[i-1]<0)crosses++;
+  expect(Math.abs(crosses*2.205-440)<12,'Key Lock changed pitch: '+crosses*2.205);
+
+ }
+ if(f.fozSynth){
+  d.querySelector('#nav-btn-synth').click();
+  expect(d.querySelectorAll('#tab-synth .studio-key').length===24,'Synth keys');
+  const q=f.fozProjectManager.createNewProject('Synth-only',120);
+  q.studio={synth:{notes:[{n:48,step:0,len:3,v:.8,part:'bass'},{n:64,step:4,len:2,v:.8,part:'lead'}]}};
+  const pcm=new DataView(await (await audio.exportPatternToWavBlob(q,1,{beat:false})).arrayBuffer());
+  let audible=false;for(let i=44;i+1<pcm.byteLength;i+=4)if(Math.abs(pcm.getInt16(i,true))>10){audible=true;break;}
+  expect(audible,'Synth offline produced silence');
+  const mid=new DataView(await (await f.fozMidiEngine.createMidiBlob(q,1)).arrayBuffer());
+  expect(mid.getUint16(10)===4,'MIDI conductor + drum + synth + bass');
+ }
+ if(f.fozLive){
+  d.querySelector('#nav-btn-live').click();
+  const live=f.fozLive;
+  expect(f.FoZLive.pcm(new Float32Array([.2]),new Float32Array([-.2]),1,24).size===6,'PCM 24 bit frame size');
+  await live.start(24);
+  expect(!!live.rec,'Mixtape did not start: '+live.status.textContent);
+  const rec=live.rec,osc=audio.ctx.createOscillator(),gain=audio.ctx.createGain();
+  gain.gain.value=.2;osc.connect(gain);gain.connect(audio.channel('pads'));osc.start();osc.stop(audio.ctx.currentTime+.35);
+  await new Promise(resolve=>setTimeout(resolve,560));
+  await live.stopCapture();
+  const meta=await f.fozStudioStore.get(rec.id);
+  expect(meta?.frames>1000&&meta.bits===24,'Mixtape did not persist actual PCM');
+  const bytes=new Uint8Array(await (await f.fozStudioStore.get(rec.id+':0')).arrayBuffer());
+  expect(bytes.some(v=>v!==0),'Mixtape signal silent');
+  await live.remove(rec.id);
  }
  d.querySelector('#btn-panic').click();
  expect(audio.panicOn && d.querySelector('#btn-panic').getAttribute('aria-pressed')==='true','PANIC state');
- result.textContent='PASS Mixer, legacy project, WAV peak '+peak.toFixed(5)+', mute and PANIC';
+ result.textContent='PASS Mixer, legacy project, WAV peak '+peak.toFixed(5)+', mute, DJ, Synth, Mixtape and PANIC';
 }
 document.querySelector('iframe').addEventListener('load',()=>smoke().catch(e=>{result.textContent='FAIL '+e.message;}));
 </script>

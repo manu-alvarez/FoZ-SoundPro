@@ -169,6 +169,12 @@
           <button class="nav-button" data-tab="tab-dj" id="nav-btn-dj"><span class="nav-icon">◉</span><span class="nav-text">DJ Decks</span></button>
         </li>
         <li class="nav-item">
+          <button class="nav-button" data-tab="tab-synth" id="nav-btn-synth"><span class="nav-icon">♫</span><span class="nav-text">Synth Lab</span></button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-button" data-tab="tab-live" id="nav-btn-live"><span class="nav-icon">⏺</span><span class="nav-text">Directo / MIDI</span></button>
+        </li>
+        <li class="nav-item">
           <button class="nav-button" data-tab="tab-ai" id="nav-btn-ai">
             <span class="nav-icon">🤖</span>
             <span class="nav-text">Asistente IA</span>
@@ -274,6 +280,18 @@
         </div>
 
         <!-- Barra inferior de acciones del secuenciador -->
+        <details class="pro-rack" id="wav-layers">
+          <summary>Capas y efectos del WAV</summary>
+          <div class="pro-control-grid">
+            <label><input id="wav-beat" type="checkbox" checked> Beat / patrón de pads</label>
+            <label><input id="wav-loop" type="checkbox" checked> Looper</label>
+            <label><input id="wav-base" type="checkbox" checked> Base</label>
+            <label><input id="wav-synth" type="checkbox" checked> Synth</label>
+            <label><input id="wav-padfx" type="checkbox" checked> Trackpad FX</label>
+            <label><input id="wav-master" type="checkbox" checked> Mixer y mastering</label>
+          </div>
+          <small>Los platos y las interpretaciones en directo se guardan desde Mixtape Recorder.</small>
+        </details>
         <div class="sequencer-footer-bar">
           <div class="footer-info">
             <span id="footer-project-name">Proyecto: Boom Bap Clásico</span>
@@ -645,6 +663,20 @@
       </section>
 
       <section id="tab-ai" class="studio-tab-panel">
+        <section class="pro-rack" id="studio-ai-local">
+          <h3>Ideas para el estudio · sin conexión</h3>
+          <div class="pro-toggle-row">
+            <button type="button" class="pro-toggle" data-music-idea="chords">Acordes</button>
+            <button type="button" class="pro-toggle" data-music-idea="bass">Bajo</button>
+            <button type="button" class="pro-toggle" data-music-idea="arp">Arpegio</button>
+            <button type="button" class="pro-toggle" id="btn-harmonic">Comparar tonalidades DJ</button>
+            <select id="idea-style" aria-label="Estilo para EQ">
+              <option>Club Sub</option><option>Boom Bap Warm</option><option>Trap Punch</option><option>Vocal Air</option><option>Late Night</option><option>Lo-Fi Cut</option>
+            </select>
+            <button type="button" class="pro-toggle" id="btn-idea-eq">Aplicar EQ del estilo</button>
+          </div>
+          <output id="harmonic-result"></output>
+        </section>
         <div class="panel-header">
           <div class="panel-title-area">
             <h2 class="panel-title">Asistente Musical con IA Local</h2>
@@ -781,9 +813,12 @@
       <!-- ================================================================= -->
       <!-- TAB 7: DIAGNÓSTICO, LMMS Y CONFIGURACIÓN                          -->
       <!-- ================================================================= -->
+      <section id="tab-live" class="studio-tab-panel"></section>
+      <section id="tab-synth" class="studio-tab-panel"></section>
       <section id="tab-dj" class="studio-tab-panel"></section>
       <section id="tab-mixer" class="studio-tab-panel"></section>
       <section id="tab-diagnostics" class="studio-tab-panel">
+        <output id="pro-diagnostics" class="pro-readout"></output>
         <div class="panel-header">
           <div class="panel-title-area">
             <h2 class="panel-title">Diagnóstico del Sistema y Puente Local</h2>
@@ -909,6 +944,8 @@
   <script src="js/studio-mix-ui.js?v=1.7.0"></script>
   <script src="js/studio-store.js?v=1.7.0"></script>
   <script src="js/studio-dj.js?v=1.7.0"></script>
+  <script src="js/studio-synth.js?v=1.7.0"></script>
+  <script src="js/studio-live.js?v=1.7.0"></script>
   <script src="js/audio-engine.js?v=1.7.0"></script>
   <script src="js/midi-engine.js"></script>
   <script src="js/breaks.js"></script>

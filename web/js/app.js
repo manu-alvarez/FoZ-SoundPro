@@ -60,6 +60,31 @@ document.addEventListener("DOMContentLoaded", () => {
   const tabPanels = document.querySelectorAll(".studio-tab-panel");
   window.fozMixerUI.mount(document.getElementById("tab-mixer"),()=>projMgr.saveCurrentProject(currentProject));
   window.fozDJ.mount(document.getElementById("tab-dj"),()=>projMgr.saveCurrentProject(currentProject));
+  window.fozSynth.mount(document.getElementById("tab-synth"),()=>projMgr.saveCurrentProject(currentProject));
+  window.fozLive.mount(document.getElementById("tab-live"),()=>projMgr.saveCurrentProject(currentProject));
+  window.addEventListener("foz-resample-saved",()=>renderSequencerGrid());
+  document.querySelectorAll("[data-music-idea]").forEach(b=>b.onclick=()=>{
+    window.fozSynth.generate(b.dataset.musicIdea);document.getElementById("nav-btn-synth").click();
+  });
+  document.getElementById("btn-harmonic").onclick=()=>{
+    const [a,b]=Object.values(window.fozDJ.decks).map(d=>d.analysis?.key||"");
+    const keys=[a,b].map(n=>n.match(/(\d+)([AB])$/));
+    let message="Carga una pista en cada deck y espera al análisis.";
+    if(keys.every(Boolean)){
+      const [,x,m]=keys[0],[,y,n]=keys[1],delta=Math.abs(Number(x)-Number(y));
+      const match=(x===y)||(m===n&&(delta===1||delta===11));
+      message=`A: ${a} · B: ${b}. ${match?"Mezcla armónica probable.":"No son vecinas en Camelot; escucha la transición antes de mezclar."}`;
+    }
+    document.getElementById("harmonic-result").textContent=message;
+  };
+  document.getElementById("btn-idea-eq").onclick=()=>{
+    const name=document.getElementById("idea-style").value,v=FoZMix.presets[name],ui=window.fozMixerUI;
+    if(!v)return;
+    const defaults=FoZMix.normalize().master;
+    ui.state.master.bands=defaults.bands.map((b,i)=>({...b,g:v[i]}));ui.state.master.mode="param";
+    ui.state.master.hp=name==="Lo-Fi Cut"?100:0;ui.state.master.lp=name==="Lo-Fi Cut"?5700:22000;
+    ui.changed();ui.render();document.getElementById("nav-btn-mixer").click();
+  };
   const panicButton=document.getElementById("btn-panic");
   panicButton.onclick=()=>{
     const on=!audio.panicOn;
@@ -634,7 +659,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Teclado QWERTY de pads (el módulo ignora campos de texto y teclas repetidas)
   window.addEventListener("keydown", (e) => {
-    if (window.fozPads) window.fozPads.handleKeydown(e);
+    if (!document.querySelector("#tab-synth.active, #tab-dj.active") && !e.target.closest?.("[contenteditable]")) window.fozPads?.handleKeydown(e);
   });
 
   // =========================================================================
@@ -661,10 +686,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const patternBars = Math.max(1, currentProject.stepsCount / 16);
       const clipBars = Math.max(1,...(looper?.slots || []).filter(c=>c && !c.muted).map(c=>c.bars));
       const bars = Math.max(patternBars, Math.ceil(clipBars/patternBars));
-      const opts = {
-        looper,
-        backing: baseLib.exportParams(),
-        padFx: currentProject.padFx && currentProject.padFx.inExport ? buildPadFxForExport() : null,
+      const include=id=>document.getElementById("wav-"+id)?.checked!==false;
+      const opts={
+        beat:include("beat"), synth:include("synth"), studioMix:include("master"),
+        looper:include("loop")?looper:null,
+        backing:include("base")?baseLib.exportParams():null,
+        padFx:include("padfx")&&currentProject.padFx?.inExport?buildPadFxForExport():null
       };
       const blob = await audio.exportPatternToWavBlob(currentProject, bars, opts);
       const filename = `${currentProject.name.toLowerCase().replace(/[^a-z0-9_-]/g, "_")}_${currentProject.bpm}bpm.wav`;
@@ -704,6 +731,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // =========================================================================
   // ANALIZADOR DE ESPECTRO MASTER (CANVAS)
   // =========================================================================
+  let masterBins;
   function drawMasterVisualizer(now) {
     requestAnimationFrame(drawMasterVisualizer);
     if(document.visibilityState==="hidden")return;
@@ -717,7 +745,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const bufferLength = audio.analyser.frequencyBinCount;
-    const dataArray = new Uint8Array(bufferLength);
+    if(masterBins?.length!==bufferLength)masterBins=new Uint8Array(bufferLength);
+    const dataArray=masterBins;
     audio.analyser.getByteFrequencyData(dataArray);
 
     visualizerCtx.fillStyle = "#090c12";
@@ -735,17 +764,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (!hasSignal) return;
 
+    const grad=visualizerCtx.createLinearGradient(0,masterVisualizer.height,0,0);
+    grad.addColorStop(0,"#00f2fe");grad.addColorStop(.7,"#a855f7");grad.addColorStop(1,"#fe007a");
+    visualizerCtx.fillStyle=grad;
     let x = 0;
     for (let i = 0; i < barCount; i++) {
       const dataIdx = Math.floor(i * (bufferLength / 32));
       const val = dataArray[dataIdx] || 0;
       if (val > 4) {
         const barHeight = Math.max(2, (val / 255) * (masterVisualizer.height - 3));
-        const grad = visualizerCtx.createLinearGradient(0, masterVisualizer.height, 0, 0);
-        grad.addColorStop(0, "#00f2fe");
-        grad.addColorStop(0.7, "#a855f7");
-        grad.addColorStop(1, "#fe007a");
-        visualizerCtx.fillStyle = grad;
         visualizerCtx.fillRect(x + 1, masterVisualizer.height - barHeight, barWidth - 2, barHeight);
       }
       x += barWidth;
@@ -963,9 +990,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // --- VU meter + osciloscopio del micro ------------------------------------
+  let micBins;
+  document.addEventListener("foz-frame",()=>{if(document.querySelector("#tab-vocal.active"))drawMicWaveform();});
   function drawMicWaveform() {
     if (!micCtx) return;
-    requestAnimationFrame(drawMicWaveform);
     if (!recStudio.micAnalyser || !isRecordingActive) {
       micCtx.fillStyle = "#090c12";
       micCtx.fillRect(0, 0, micCanvas.width, micCanvas.height);
@@ -975,7 +1003,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const analyser = recStudio.micAnalyser;
     const bufferLength = analyser.frequencyBinCount;
-    const dataArray = new Uint8Array(bufferLength);
+    if(micBins?.length!==bufferLength)micBins=new Uint8Array(bufferLength);
+    const dataArray=micBins;
     analyser.getByteTimeDomainData(dataArray);
 
     // VU (RMS)
@@ -1604,6 +1633,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function refreshProjectUI() {
     window.fozMixerUI.use(currentProject);
     window.fozDJ.use(currentProject);
+    window.fozSynth.use(currentProject);
+    window.fozLive.use(currentProject);
+    window.fozSynth.renderRoll();
     projectNameInput.value = currentProject.name;
     updateTransportUI();
     renderSequencerGrid();
@@ -1705,6 +1737,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnRecheckBridge = document.getElementById("btn-recheck-bridge");
 
   function updateDiagnosticsUI() {
+    const out=document.getElementById("pro-diagnostics");
+    const mode=window.fozLive.rec?.mode||(window.AudioWorkletNode&&isSecureContext?"disponible (se activa al grabar)":"alternativa PCM si el navegador la admite");
+    const info=`Web v${FoZConstants.APP_VERSION} · .foz 1.2.0 (compatible 1.1) · AudioWorklet: ${mode} · Web MIDI: ${navigator.requestMIDIAccess?"disponible":"no disponible"} · salida seleccionable: ${globalThis.AudioContext?.prototype.setSinkId?"sí":"no"} · Workers: ${window.Worker?"sí":"no"} · SharedArrayBuffer: ${crossOriginIsolated?"aislamiento disponible":"no requerido"} · Synth: ${window.fozSynth.sound?.voices.size||0} voces activas`;
+    out.textContent=info;
+    navigator.storage?.estimate?.().then(r=>{if(r.quota)out.textContent=info+" · Datos locales ≈ "+(r.usage/1048576).toFixed(1)+" MB";}).catch(()=>{});
+
     if (audio.ctx) {
       diagAudioState.textContent = audio.ctx.state;
       diagAudioSampleRate.textContent = `${audio.ctx.sampleRate} Hz`;

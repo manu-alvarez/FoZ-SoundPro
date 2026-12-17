@@ -24,7 +24,7 @@ jobs:
         run: |
           python - <<'PY'
           import hashlib, pathlib, zipfile
-          p = pathlib.Path('dist/FoZ_SoundPro_Portable_v1.2.zip')
+          p = pathlib.Path('dist/FoZ_SoundPro_Portable_v1.7.zip')
           digest = pathlib.Path(str(p) + '.sha256').read_text().split()[0]
           assert hashlib.sha256(p.read_bytes()).hexdigest() == digest
           with zipfile.ZipFile(p) as z:

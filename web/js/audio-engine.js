@@ -1102,7 +1102,8 @@ class FoZAudioEngine {
 
     const backing = opts.backing || null;
     const backingDuration = backing ? (backing.loop ? patternDuration : backing.buffer.duration) : 0;
-    const totalDuration = Math.max(patternDuration, backingDuration) + 1.0;
+    const hasSynth=opts.synth!==false&&projectData.studio?.synth?.notes?.length;
+    const totalDuration = Math.max(patternDuration, backingDuration) + (hasSynth?2.3:1.0);
 
     const OfflineCtxClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OfflineCtxClass) {
@@ -1200,6 +1201,7 @@ class FoZAudioEngine {
     // Programar notas del patrón (síntesis idéntica al modo en vivo)
     // ------------------------------------------------------------------
     opts.looper?.renderOffline(offlineCtx,mix.nodes.looper.input,patternDuration,bpm);
+    if(hasSynth)window.FoZSynth?.renderOffline(offlineCtx,mix.nodes.synth.input,projectData,repeatBars);
 
     for (let r = 0; r < repeatBars; r++) {
       const barOffset = r * barDuration;
