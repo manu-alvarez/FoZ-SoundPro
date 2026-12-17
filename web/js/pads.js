@@ -122,7 +122,7 @@ class FoZPads {
 
     this.flash(voiceId);
     this.audio.init().then(() => {
-      this.audio.triggerInstrument(voiceId, 0, vel);
+      this.audio.triggerInstrument(voiceId, 0, vel, this.audio.channel("pads"));
     });
 
     if (this.liveRecord) this._writeStep(voiceId);

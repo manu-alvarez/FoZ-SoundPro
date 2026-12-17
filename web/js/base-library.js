@@ -175,7 +175,7 @@ class FoZBaseLibrary {
     }
 
     src.connect(gain);
-    gain.connect(engine.masterCompressor);
+    gain.connect(engine.channel("bases"));
     src.start(T + Math.max(0, offsetSec || 0));
 
     this.playing = { source: src, gain: gain, baseId: base.id, startedAt: T };

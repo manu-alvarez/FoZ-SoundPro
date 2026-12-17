@@ -44,10 +44,13 @@ class FoZSequencer {
 
   _syncFxBusToBpm() {
     // Sincroniza el tiempo de eco del trackpad con el tempo (corchea musical)
-    if (this.onBpmChange) this.onBpmChange(this.project ? this.project.bpm : 90);
+    const bpm=this.project?.bpm ?? 90;
+    this.audio.studioMix?.setTempo(bpm);
+    if(this.onBpmChange)this.onBpmChange(bpm);
   }
 
   async start() {
+    if(this.audio.panicOn)return;
     await this.audio.init();
     try { await window.fozClipLooper?.prepare(this.audio.ctx); }
     catch { window.fozClipLooper?.say("Uno de los clips no es compatible con este navegador."); }
@@ -96,6 +99,7 @@ class FoZSequencer {
   _scheduler() {
     if (!this.project || !this.isPlaying) return;
 
+    if(this.nextNoteTime < this.audio.ctx.currentTime-.1)this.nextNoteTime=this.audio.ctx.currentTime+.015;
     while (this.nextNoteTime < this.audio.ctx.currentTime + this.scheduleAheadTime) {
       this._scheduleStep(this.currentStep, this.nextNoteTime);
       this._advanceStep();
@@ -118,7 +122,8 @@ class FoZSequencer {
       if (track.steps[stepNumber]) {
         const vel = (track.velocities ? track.velocities[stepNumber] : FoZConstants.DEFAULT_VELOCITY)
           * (track.volume !== undefined ? track.volume : FoZConstants.DEFAULT_VOLUME);
-        this.audio.triggerInstrument(track.id, time, vel);
+        if(track.id==="kick")this.audio.studioMix?.kick(time);
+        this.audio.triggerInstrument(track.id, time, vel, this.audio.channel("sequencer"));
       }
     });
 

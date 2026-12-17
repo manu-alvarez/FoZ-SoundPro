@@ -124,13 +124,17 @@ class FoZAudioEngine {
     // Analizador visual para espectro/osciloscopio
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 256;
+    this.studioMix = FoZMix.makeMix(this.ctx, this.masterCompressor);
+    this.studioMaster = FoZMix.makeMaster(this.ctx, this.analyser, true);
+    this.setStudioMix(this.studioSettings || FoZMix.normalize(), true);
+    if (this.panicOn) this.studioMaster.gate.gain.value=0;
 
     // Cableado
     this.masterCompressor.connect(this.masterGain);
     this.masterGain.connect(this.padFilter);
     this.padFilter.connect(this.padShaper);
     this.padShaper.connect(this.padPostGain);
-    this.padPostGain.connect(this.analyser);
+    this.padPostGain.connect(this.studioMaster.input);
     this.analyser.connect(this.ctx.destination);
 
     this.padPostGain.connect(this.padSendGain);
@@ -138,7 +142,7 @@ class FoZAudioEngine {
     this.padDelay.connect(this.padFeedback);
     this.padFeedback.connect(this.padDelay); // loop retroalimentado legal en Web Audio
     this.padDelay.connect(this.padEchoWet);
-    this.padEchoWet.connect(this.analyser);
+    this.padEchoWet.connect(this.studioMaster.input);
 
     this.isInitialized = true;
     const sampler = window.fozSampler;
@@ -178,9 +182,35 @@ class FoZAudioEngine {
     return this._noiseBufferFor(context || this.ctx);
   }
 
+  channel(id) { return this.studioMix?.nodes[id]?.input || this.masterCompressor; }
+
+  setStudioMix(settings, immediate=false) {
+    this.studioSettings = settings;
+    this.studioMix?.apply(settings,immediate);
+    this.studioMaster?.apply(settings.master,immediate);
+  }
+
+  panic(on) {
+    this.panicOn=on;
+    if(!this.ctx)return;
+    const t=this.ctx.currentTime;
+    this.studioMaster.silence(on);
+    this.padEchoWet.gain.cancelScheduledValues(t);
+    if(on) {
+      this.padSendGain.gain.setTargetAtTime(0,t,.005);
+      this.padFeedback.gain.setTargetAtTime(0,t,.005);
+      this.padEchoWet.gain.setTargetAtTime(0,t,.005);
+      this.studioMix.cleanAux();
+    } else {
+      this.padEchoWet.gain.setTargetAtTime(.9,t+2.05,.01);
+      this.setPadEchoMix(this.padState.echoMix);
+      this.studioMix.openAux();
+    }
+  }
+
   setMasterVolume(val) {
     if (this.masterGain && this.ctx) {
-      const v = Math.max(0, Math.min(1.2, val));
+      const v = FoZMix.finite(val,0,1.2,.85);
       this.masterGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
     }
   }
@@ -215,6 +245,7 @@ class FoZAudioEngine {
   setPadEchoMix(mix) {
     if (!this.ctx) return;
     this.padState.echoMix = Math.max(0, Math.min(FoZConstants.PAD_ECHO_WET_MAX, mix));
+    if(this.panicOn)return;
     this.padSendGain.gain.setTargetAtTime(this.padState.echoMix, this.ctx.currentTime, 0.02);
     this.padFeedback.gain.setTargetAtTime(
       Math.min(FoZConstants.PAD_ECHO_FEEDBACK_MAX, this.padState.echoMix * 0.7),
@@ -1030,35 +1061,6 @@ class FoZAudioEngine {
   }
 
   /**
-   * Aplica eco determinista post-render (conjunto de taps idéntico en cualquier
-   * dispositivo): suma el propio buffer desplazado con ganancia wet^n.
-   */
-  _applyEchoTaps(audioBuffer, delaySec, wet, taps = FoZConstants.PAD_ECHO_TAPS) {
-    if (wet <= 0.0001 || delaySec <= 0) return audioBuffer;
-    const rate = audioBuffer.sampleRate;
-    const dSamples = Math.floor(delaySec * rate);
-    if (dSamples <= 0 || dSamples >= audioBuffer.length) return audioBuffer;
-
-    const numCh = audioBuffer.numberOfChannels;
-    const out = audioBuffer.context.createBuffer(numCh, audioBuffer.length, rate);
-    for (let ch = 0; ch < numCh; ch++) {
-      const src = audioBuffer.getChannelData(ch);
-      const dst = out.getChannelData(ch);
-      dst.set(src);
-      let tapGain = wet;
-      for (let tap = 1; tap <= taps; tap++) {
-        const off = tap * dSamples;
-        if (off >= dst.length) break;
-        for (let i = 0; i + off < dst.length; i++) {
-          dst[i + off] += src[i] * tapGain;
-        }
-        tapGain *= wet;
-      }
-    }
-    return out;
-  }
-
-  /**
    * Renderiza un patrón completo del secuenciador a WAV PCM 16-bit estéreo
    * 44.1 kHz, horneando (opcionalmente) los FX del Trackpad y una base
    * instrumental importada.
@@ -1095,7 +1097,16 @@ class FoZAudioEngine {
     offlineComp.ratio.setValueAtTime(8, 0);
 
     const padFx = opts.padFx || null;
-    let chainTail = offlineComp;
+    const settings=FoZMix.normalize(opts.studioMix===false?null:projectData.studio?.mix);
+    const master=FoZMix.makeMaster(offlineCtx,offlineCtx.destination);
+    master.apply(settings.master,true);
+    const mix=FoZMix.makeMix(offlineCtx,offlineComp);
+    mix.apply(settings,true);
+    mix.setTempo(bpm);
+    const volume=offlineCtx.createGain();
+    volume.gain.value=FoZMix.finite(projectData.masterVolume,0,1.2,.85);
+    offlineComp.connect(volume);
+    let tail=volume;
     let offlineFilter = null;
     let offlineShaper = null;
 
@@ -1112,13 +1123,19 @@ class FoZAudioEngine {
       offlineShaper.curve = this._driveCurve(padFx.drive || 0);
       offlineShaper.oversample = "2x";
 
-      offlineComp.connect(offlineFilter);
+      volume.connect(offlineFilter);
       offlineFilter.connect(offlineShaper);
-      offlineShaper.connect(offlineCtx.destination);
-      chainTail = offlineFilter;
-    } else {
-      offlineComp.connect(offlineCtx.destination);
+      tail=offlineShaper;
+      if(padFx.echoMix>0){
+        const d=offlineCtx.createDelay(2),fb=offlineCtx.createGain(),send=offlineCtx.createGain();
+        d.delayTime.value=FoZMix.finite(padFx.echoTime,.02,2,.25);
+        send.gain.value=FoZMix.finite(padFx.echoMix,0,.65,0);
+        fb.gain.value=Math.min(FoZConstants.PAD_ECHO_FEEDBACK_MAX,send.gain.value*.7);
+        tail.connect(send);send.connect(d);d.connect(fb);fb.connect(d);
+        const wet=offlineCtx.createGain();wet.gain.value=.9;d.connect(wet);wet.connect(master.input);
+      }
     }
+    tail.connect(master.input);
 
     // ------------------------------------------------------------------
     // Base instrumental importada (se hornea al principio del render)
@@ -1152,7 +1169,7 @@ class FoZAudioEngine {
         backingGainNode.gain.linearRampToValueAtTime(0.0001, backingDuration);
       }
       backingSource.connect(backingGainNode);
-      backingGainNode.connect(offlineComp);
+      backingGainNode.connect(mix.nodes.bases.input);
       backingSource.start(0);
       if (backing.loop) backingSource.stop(patternDuration);
     }
@@ -1160,12 +1177,12 @@ class FoZAudioEngine {
     // ------------------------------------------------------------------
     // Programar notas del patrón (síntesis idéntica al modo en vivo)
     // ------------------------------------------------------------------
-    opts.looper?.renderOffline(offlineCtx,offlineComp,patternDuration,bpm);
+    opts.looper?.renderOffline(offlineCtx,mix.nodes.looper.input,patternDuration,bpm);
 
     for (let r = 0; r < repeatBars; r++) {
       const barOffset = r * barDuration;
 
-      projectData.tracks.forEach((track) => {
+      if(opts.beat!==false) projectData.tracks.forEach((track) => {
         if (track.muted) return;
 
         const hasSolo = projectData.tracks.some((t) => t.solo);
@@ -1175,7 +1192,7 @@ class FoZAudioEngine {
         trackGain.gain.setValueAtTime(
           track.volume !== undefined ? track.volume : FoZConstants.DEFAULT_VOLUME, 0
         );
-        trackGain.connect(offlineComp);
+        trackGain.connect(mix.nodes.sequencer.input);
 
         track.steps.forEach((active, stepIdx) => {
           if (active && stepIdx < stepsCount) {
@@ -1187,6 +1204,7 @@ class FoZAudioEngine {
             const vel = track.velocities
               ? track.velocities[stepIdx] || FoZConstants.DEFAULT_VELOCITY
               : FoZConstants.DEFAULT_VELOCITY;
+            if(track.id==="kick")mix.kick(stepTime+swingOffset);
             this.triggerInstrument(track.id, stepTime + swingOffset, vel, trackGain);
           }
         });
@@ -1196,19 +1214,7 @@ class FoZAudioEngine {
     // ------------------------------------------------------------------
     // Render final + eco determinista + codificación WAV
     // ------------------------------------------------------------------
-    const renderedBuffer = await offlineCtx.startRendering();
-    let finalBuffer = renderedBuffer;
-
-    if (padFx && (padFx.echoMix || 0) > 0.0001) {
-      finalBuffer = this._applyEchoTaps(
-        renderedBuffer,
-        padFx.echoTime || 0.25,
-        padFx.echoMix,
-        FoZConstants.PAD_ECHO_TAPS
-      );
-    }
-
-    return this._audioBufferToWavBlob(finalBuffer);
+    return this._audioBufferToWavBlob(await offlineCtx.startRendering());
   }
 }
 

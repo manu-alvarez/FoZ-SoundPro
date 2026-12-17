@@ -2102,3 +2102,33 @@ input[type="range"]::-webkit-slider-thumb {
 
 #loop-waveform { display:block; width:min(100%,640px); height:auto; border-radius:.4rem; }
 #loop-slicer { margin-top:.75rem; }
+
+/* Studio expansion */
+.pro-header {margin:0 0 1rem}
+.pro-header h2,.pro-rack h3,.pro-strip h3 {color:#ebf3ff;font-weight:700}
+.pro-header p,.pro-rack p,.pro-strip small {color:#a7bacd}
+.pro-strips {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.65rem}
+.pro-strip,.pro-rack,.pro-band {background:#0d1828;border:1px solid #273854;border-radius:.9rem;padding:.8rem;min-width:0}
+.pro-rack {margin-top:1rem}
+.pro-strip h3 {font-size:.84rem;margin:0 0 .45rem}
+.pro-strip meter {width:100%;height:.65rem;accent-color:#42ead7}
+.pro-strip small,.pro-readout {font-size:.7rem;font-variant-numeric:tabular-nums}
+.pro-strip summary {cursor:pointer;color:#c5d7ee;margin:.5rem 0}
+.pro-range {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.45rem;min-height:2.25rem;font-size:.73rem;color:#cfe0f8}
+.pro-range input {width:100%;min-width:0;accent-color:#42ead7}
+.pro-range output {font-variant-numeric:tabular-nums;color:#ffcb78;white-space:nowrap}
+.pro-vertical {display:flex;justify-content:center;height:8rem;margin:.5rem 0}
+.pro-fader {display:flex;flex-direction:column;justify-content:space-between}
+.pro-fader input {writing-mode:vertical-lr;direction:rtl;height:5.5rem;width:1.75rem;touch-action:none}
+.pro-toggle-row,.pro-inline {display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.pro-toggle,.pro-rack select,.pro-rack input[type=text] {min-height:2.25rem;color:#e3efff;border:1px solid #364d6b;background:#15263e;border-radius:.45rem;padding:.25rem .55rem}
+.pro-toggle[aria-pressed=true] {border-color:#42ead7;color:#9ff8ed;background:#123d42}
+.pro-panic {color:#ffaaa2!important;border-color:#a44c4c!important}
+.pro-panic[aria-pressed=true] {color:white!important;background:#a64040!important}
+.pro-spectrum,.pro-scope {display:block;width:100%;height:160px;background:#091221;border-radius:.6rem;margin:.65rem 0}
+.pro-spectrum {height:210px;touch-action:none}
+.pro-control-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:.55rem;margin-top:.7rem;align-items:center}
+.pro-band strong {margin-right:.5rem}
+.pro-strip-eq .pro-range {flex:1}
+.pro-strip-eq .pro-toggle {font-size:.65rem}
+@media (max-width:560px) { .pro-strips {grid-template-columns:repeat(2,minmax(0,1fr))} .pro-spectrum{height:170px} }
