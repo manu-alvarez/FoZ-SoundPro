@@ -306,7 +306,7 @@ class FoZClipLooper {
     const bar = this.bar++;
     this.slots.forEach((clip,i) => {
       if (clip && (bar - (clip.barOffset || 0)) % clip.bars === 0) {
-        const source = this.makeVoice(audio.ctx,audio.masterCompressor,clip,at,bpm);
+        const source = this.makeVoice(audio.ctx,audio.channel("looper"),clip,at,bpm);
         if (!source) return;
         const active = this.voices.get(i) || new Set();
         active.add(source);
@@ -392,7 +392,7 @@ class FoZClipLooper {
         selected=part;
         voice=ctx.createBufferSource();
         voice.buffer=build(part,document.getElementById("loop-slice-reverse").checked);
-        voice.connect(audio.masterCompressor);voice.start();
+        voice.connect(audio.channel("looper"));voice.start();
         draw();
       };
       return button;

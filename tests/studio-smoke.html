@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>FoZ Studio smoke test</title>
+<pre id="result">PENDING</pre>
+<iframe id="studio" src="../web/index.html" width="430" height="760"></iframe>
+<script>
+const result=document.querySelector('#result');
+const expect=(x,name)=>{if(!x)throw Error(name);};
+async function smoke(){
+ const f=document.querySelector('iframe').contentWindow, d=f.document;
+ const audio=f.fozAudioEngine;
+ expect(d.querySelectorAll('.nav-button').length>=10,'missing studio tabs');
+ expect(f.FoZMix.normalize({master:{width:Infinity}}).master.width===1,'invalid width');
+ const p=f.fozProjectManager.loadPresetIntoProject('boom_bap_90');
+ const old=JSON.parse(JSON.stringify(p));delete old.schemaVersion;
+ expect(f.fozProjectManager.migrateProject(old).tracks[0].steps.join()===p.tracks[0].steps.join(),'old .foz lost steps');
+ d.querySelector('#nav-btn-mixer').click();
+ expect(d.querySelectorAll('input[aria-label="Nivel"]').length>=5,'missing channel faders');
+ await audio.init();
+ expect(audio.studioMix.nodes.sequencer.input,'live routing');
+ const wav=await audio.exportPatternToWavBlob(p,1,{padFx:{filterHz:8000,echoMix:.4,echoTime:.1}});
+ const bytes=new DataView(await wav.arrayBuffer());
+ expect(bytes.getUint32(0,false)===0x52494646,'invalid WAV');
+ let peak=0;for(let i=44;i+1<bytes.byteLength;i+=2)peak=Math.max(peak,Math.abs(bytes.getInt16(i,true))/32768);
+ expect(peak>.005 && peak<=.967,'WAV peak out of bounds: '+peak);
+ p.studio={mix:{channels:{sequencer:{mute:true}}}};
+ const muted=new DataView(await (await audio.exportPatternToWavBlob(p,1)).arrayBuffer());
+ let nonzero=0;for(let i=44;i+1<muted.byteLength;i+=2)nonzero|=muted.getInt16(i,true);
+ expect(nonzero===0,'offline mute leaked');
+ d.querySelector('#btn-panic').click();
+ expect(audio.panicOn && d.querySelector('#btn-panic').getAttribute('aria-pressed')==='true','PANIC state');
+ result.textContent='PASS Mixer, legacy project, WAV peak '+peak.toFixed(5)+', mute and PANIC';
+}
+document.querySelector('iframe').addEventListener('load',()=>smoke().catch(e=>{result.textContent='FAIL '+e.message;}));
+</script>

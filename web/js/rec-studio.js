@@ -172,10 +172,11 @@ class FoZRecStudio {
     this.echoWet.connect(this.micOut);
 
     // Monitor (anti-acople: 0 por defecto, usar con auriculares)
+    this.monitorDestination = window.fozAudioEngine.channel("vocal");
     this.monitorGain = ctx.createGain();
     this.monitorGain.gain.value = (s.monitorMode === "on") ? 1.0 : 0.0;
     this.micOut.connect(this.monitorGain);
-    this.monitorGain.connect(ctx.destination);
+    this.monitorGain.connect(this.monitorDestination);
 
     // Analizador para osciloscopio/VU
     this.micAnalyser = ctx.createAnalyser();

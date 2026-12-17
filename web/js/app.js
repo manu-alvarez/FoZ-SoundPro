@@ -58,6 +58,19 @@ document.addEventListener("DOMContentLoaded", () => {
   // Pestañas de navegación
   const navButtons = document.querySelectorAll(".nav-button");
   const tabPanels = document.querySelectorAll(".studio-tab-panel");
+  window.fozMixerUI.mount(document.getElementById("tab-mixer"),()=>projMgr.saveCurrentProject(currentProject));
+  const panicButton=document.getElementById("btn-panic");
+  panicButton.onclick=()=>{
+    const on=!audio.panicOn;
+    audio.panic(on);
+    if(on){
+      seq.stop();baseLib.stopLive();
+      window.fozClipLooper?.stop();
+      window.dispatchEvent(new Event("foz-panic"));
+    }
+    panicButton.setAttribute("aria-pressed",String(on));
+    panicButton.textContent=on?"REACTIVAR AUDIO":"PANIC";
+  };
 
   // =========================================================================
   // SISTEMA DE NOTIFICACIONES TOAST
@@ -395,7 +408,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Atajo de teclado (Barra espaciadora para Play/Stop)
   window.addEventListener("keydown", (e) => {
-    if (e.code === "Space" && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA" && e.target.tagName !== "SELECT") {
+    if (e.code === "Space" && !e.defaultPrevented && !e.target.closest?.("input,textarea,select,button,[contenteditable]")) {
       e.preventDefault();
       seq.togglePlay();
     }
@@ -690,8 +703,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // =========================================================================
   // ANALIZADOR DE ESPECTRO MASTER (CANVAS)
   // =========================================================================
-  function drawMasterVisualizer() {
+  function drawMasterVisualizer(now) {
     requestAnimationFrame(drawMasterVisualizer);
+    if(document.visibilityState==="hidden")return;
+    if(now!=null)document.dispatchEvent(new CustomEvent("foz-frame",{detail:now}));
     if (!audio.analyser) {
       visualizerCtx.fillStyle = "#090c12";
       visualizerCtx.fillRect(0, 0, masterVisualizer.width, masterVisualizer.height);
@@ -1586,6 +1601,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function refreshProjectUI() {
+    window.fozMixerUI.use(currentProject);
     projectNameInput.value = currentProject.name;
     updateTransportUI();
     renderSequencerGrid();
@@ -1749,5 +1765,5 @@ document.addEventListener("DOMContentLoaded", () => {
     projMgr.saveCurrentProject(currentProject);
   });
 
-  console.log("FoZ SoundPro v1.2 — Beatmaker AI Studio inicializado (16 voces, Pads/Caja de Ritmos, Trackpad FX, Record Studio, Base Library).");
+  console.log(`FoZ SoundPro v${FoZConstants.APP_VERSION} inicializado.`);
 });

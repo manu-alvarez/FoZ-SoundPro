@@ -72,6 +72,7 @@ class FoZProjectManager {
     return {
       format: FoZConstants.FORMAT_ID,
       version: FoZConstants.SCHEMA_VERSION,
+      schemaVersion: "1.2.0",
       id: "foz_" + Date.now(),
       name: name,
       bpm: bpm,
@@ -158,6 +159,7 @@ class FoZProjectManager {
     if (typeof obj.masterVolume !== "number") obj.masterVolume = 0.85;
 
     obj.version = FoZConstants.SCHEMA_VERSION;
+    obj.schemaVersion = "1.2.0";
     return obj;
   }
 
