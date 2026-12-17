@@ -33,10 +33,10 @@
       const eq=[make("lowshelf",220),make("peaking",1100),make("highshelf",5200)];
       const pfl=gain(this.pflOn ? .75 : 0);hp.connect(pfl);pfl.connect(audio().studioOutput.cue);
       const tap=gain(0),d=c.createDelay(2),fb=gain(.36),wet=gain(.75),echoReturn=gain(1);
-      const nodes=[input,trim,...eq,lp,hp,cross,audio().channel("deck"+this.id)];
+      const nodes=[input,trim,...eq];
       nodes.slice(0,-1).forEach((n,i)=>n.connect(nodes[i+1]));
+      const isolator=FoZMix.isolator(c,eq[2],lp);lp.connect(hp);cross.connect(audio().channel("deck"+this.id));
       hp.connect(tap);tap.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(echoReturn);echoReturn.connect(cross);
-      hp.disconnect(cross);
       const dry=gain(1), flanger=gain(0),phase=gain(0),crusher=gain(0),ms=gain(0);
       hp.connect(dry);dry.connect(cross);
       const fd=c.createDelay(.025),ml=c.createOscillator(),ag=gain(.0019);
@@ -52,13 +52,13 @@
       const rGain=gain(.5),lGain=gain(.5);
       hp.connect(lr);lr.connect(lGain,0);lr.connect(rGain,1);lGain.connect(sum);rGain.connect(sum);
       sum.connect(after);after.connect(ms);ms.connect(cross);
-      this.g={input,trim,eq,lp,hp,cross,pfl,tap,d,fb,echoReturn,echoMuteUntil:0,dry,flanger,phase,crusher,ms,rGain};this.apply();
+      this.g={input,trim,eq,lp,hp,cross,pfl,isolator,tap,d,fb,echoReturn,echoMuteUntil:0,dry,flanger,phase,crusher,ms,rGain};this.apply();
     }
     apply(){
       if(!this.g)return;
       const {trim,eq,lp,hp,tap,d,cross,echoReturn}=this.g,s=this.s,t=this.ctx.currentTime;
       const set=(p,v)=>{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,.012);};
-      set(trim.gain,s.trim);eq.forEach((f,i)=>set(f.gain,s.kills[i]?-40:s.eq[i]));
+      set(trim.gain,s.trim);eq.forEach((f,i)=>set(f.gain,s.eq[i]));this.g.isolator(s.kills);
       set(lp.frequency,s.filter<0?18000*2**(s.filter*7):this.ctx.sampleRate*.49);
       set(hp.frequency,s.filter>0?20*2**(s.filter*9):20);
       set(tap.gain,s.echo);set(d.delayTime,this.beat/2);
@@ -73,6 +73,47 @@
       const x=this.owner.cross();set(cross.gain,this.id==="A"?x[0]:x[1]);
     }
     urlKey(){return "deck:"+this.owner.project.id+":"+this.id;}
+    async grabLive(id){
+      let node,sink,source;
+      const project=this.owner.project;
+      const seq=window.fozSequencer;
+      if(!seq.isPlaying){this.say("Pulsa PLAY en el transporte para capturar un compás real.");return;}
+      try{
+        await this.prepare();
+        if(!this.ctx.audioWorklet)throw Error("La captura viva necesita AudioWorklet. Usa Beat actual o Clip Looper como alternativa.");
+        await(this.owner.captureModule ||= this.ctx.audioWorklet.addModule(new URL("workers/mixtape-capture.js?v=1.7.1",document.baseURI)).catch(e=>{this.owner.captureModule=null;throw e;}));
+        if(this.owner.project!==project||!seq.isPlaying||audio().panicOn)return;
+        const c=this.ctx,stepLen=15/project.bpm,offset=(16-seq.currentStep%16)%16;
+        const t=Math.max(c.currentTime+.085,seq.nextNoteTime+offset*stepLen);
+        const frames=Math.round(16*stepLen*c.sampleRate),startFrame=Math.round(t*c.sampleRate);
+        node=new AudioWorkletNode(c,"foz-mixtape-capture",{outputChannelCount:[1],processorOptions:{startFrame,endFrame:startFrame+frames}});
+        source=audio().studioMix.nodes[id].duck;sink=c.createGain();sink.gain.value=0;
+        source.connect(node);node.connect(sink);sink.connect(c.destination);
+        this.say("Grabando un compás desde "+(id==="looper"?"Looper":"Secuenciador")+"…");
+        const chunks=[];
+        const completed=await new Promise(resolve=>{
+          let timer;
+          const panic=()=>finish(false);
+          const finish=on=>{clearTimeout(timer);window.removeEventListener("foz-panic",panic);resolve(on);};
+          window.addEventListener("foz-panic",panic,{once:true});
+          timer=setTimeout(()=>finish(false),Math.ceil((t-c.currentTime+stepLen*16+1.5)*1000));
+          node.port.onmessage=({data})=>{if(data==="stopped")finish(true);else chunks.push(data);};
+        });
+        if(!completed||audio().panicOn||this.owner.project!==project)return;
+        const b=c.createBuffer(2,frames,c.sampleRate);
+        let at=0;
+        for(const chunk of chunks){
+          const n=Math.min(frames-at,chunk.frames);
+          b.copyToChannel(chunk.left.subarray(0,n),0,at);b.copyToChannel(chunk.right.subarray(0,n),1,at);at+=n;
+        }
+        let peak=0;for(let i=0;i<b.length;i+=8)peak=Math.max(peak,Math.abs(b.getChannelData(0)[i]),Math.abs(b.getChannelData(1)[i]));
+        if(peak<.0001){this.say("Ese canal no tenía señal en el compás. Activa un patrón o un clip y repite.");return;}
+        if(this.install(b,id==="looper"?"Looper · compás en vivo":"Beat · compás en vivo")){
+          this.s.bpm=project.bpm;this.owner.save();this.redraw();
+        }
+      }catch(e){this.say(e.message);}
+      finally{if(node){source?.disconnect(node);node.disconnect();node.port.close();sink?.disconnect();}}
+    }
     async loadFile(file){
       if(!file)return;
       if(file.size>140*1024*1024){this.say("El archivo supera 140 MB. Recórtalo o comprímelo antes de cargarlo.");return;}
@@ -308,6 +349,26 @@
       if(this.loop){x.fillStyle="#65ead044";x.fillRect(ww*this.loop.start/b.duration,0,ww*(this.loop.end-this.loop.start)/b.duration,hh);}
       this.s.cues.forEach((q,i)=>{if(!q)return;x.fillStyle=["#42ead7","#ffcb78","#fa94b0","#a9a0ff"][i%4];x.fillRect(ww*q.time/b.duration,0,2,hh);});
       x.fillStyle="#ffffff";x.fillRect(ww*pos/b.duration,0,2,hh);
+      const z=this.canvasSize(this.zoom),zw=this.zoom.width,zh=this.zoom.height;
+      z.fillStyle="#091221";z.fillRect(0,0,zw,zh);
+      const span=this.beat*8,start=pos-span/2,source=b.getChannelData(0),scale=b.sampleRate;
+      for(let beat=Math.ceil((start-this.s.grid)/this.beat),k=0;k<9;k++,beat++){
+        const at=(this.s.grid+beat*this.beat-start)/span*zw;
+        z.fillStyle=beat%4===0?"#6b829e":"#2c415f";z.fillRect(at,0,1.5,zh);
+      }
+      for(let px=0;px<zw;px+=2){
+        const index=Math.floor((start+(px/zw)*span)*scale);
+        if(index<0||index>=source.length)continue;
+        let lo=0,hi=0,energy=0,prior=source[index],high=0,count=0;
+        const skip=Math.max(1,Math.floor(span*scale/zw/9));
+        for(let i=0;i<9&&index+i*skip<source.length;i++){
+          const v=source[index+i*skip];lo=Math.min(lo,v);hi=Math.max(hi,v);energy+=Math.abs(v);
+          high+=Math.abs(v-prior);prior=v;count++;
+        }
+        const colour=high>1.3*energy?"#69baff":high>.64*energy?"#7edcb0":"#fb9a65";
+        z.fillStyle=colour;z.fillRect(px,zh*(.5-hi*.46),2,Math.max(1,zh*(hi-lo)*.46));
+      }
+      z.fillStyle="#fff";z.fillRect(zw*.5-1,0,2,zh);
       this.time.textContent=`${Math.floor(pos/60)}:${String(Math.floor(pos%60)).padStart(2,"0")} · Fase ${Math.round(mod((pos-this.s.grid)/this.beat,1)*100)} %`;
     }
     mount(parent){
@@ -334,12 +395,19 @@
         const c=looper.slots.find(c=>c?.buffer&&!c.muted);
         if(!c){this.say("Carga un clip en Looper primero.");return;}this.install(c.buffer,c.name||"Clip del Looper");
       }catch(e){this.say(e.message);}});
+      const liveInput=line();
+      for(const [id,title] of [["sequencer","Capturar beat en vivo"],["looper","Capturar Looper en vivo"]])
+        button(liveInput,title,async e=>{
+          const b=e.currentTarget;b.disabled=true;
+          try{await this.grabLive(id);}finally{b.disabled=false;}
+        });
       button(inLine,"Retirar",async()=>{this.reset();Object.assign(this.s,initial());this.owner.save();this.redraw();this.say("Pista retirada.");
         try{await fozStudioStore.remove(this.urlKey());}catch(e){this.say("Pista descargada; el navegador no pudo limpiar el archivo guardado.");}});
       this.platter=el("canvas","","dj-platter");this.platter.setAttribute("aria-label","Plato táctil Deck "+this.id);
       this.wave=el("canvas","","dj-wave");this.wave.setAttribute("aria-label","Forma de onda Deck "+this.id);
       this.wave.onpointerdown=e=>{const r=this.wave.getBoundingClientRect();this.seek((e.clientX-r.left)/r.width*(this.buffer?.duration||0));};
-      this.time=el("output","0:00");card.append(this.platter,this.wave,this.time);
+      this.zoom=el("canvas","","dj-zoom");this.zoom.setAttribute("aria-label","Vista ampliada de 8 pulsos Deck "+this.id);
+      this.time=el("output","0:00");card.append(this.platter,this.wave,this.zoom,this.time);
       const angle=e=>{const r=this.platter.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2);};
       this.platter.onpointerdown=e=>{
         if(!this.buffer||this.scratch||audio().panicOn)return;
@@ -410,6 +478,14 @@
         else this.s.cues[i]={time:this.at(),label:"Cue "+(i+1)};
         this.owner.save();this.redraw();
       }));
+      const noteLine=line(),cueNumber=el("select"),cueName=el("input");
+      cueNumber.setAttribute("aria-label","Número de hot cue a editar");cueName.type="text";cueName.maxLength=20;
+      cueName.placeholder="Nombre del Hot Cue";cueName.setAttribute("aria-label","Nombre del hot cue");
+      for(let i=0;i<8;i++)cueNumber.add(new Option("Cue "+(i+1),i));
+      noteLine.append(cueNumber,cueName);
+      button(noteLine,"Renombrar cue",()=>{const q=this.s.cues[Number(cueNumber.value)];if(!q){this.say("Guarda el punto primero.");return;}
+        q.label=cueName.value.trim()||q.label;this.owner.save();this.redraw();this.say(q.label+" guardado.");});
+      button(noteLine,"Borrar cue",()=>{this.s.cues[Number(cueNumber.value)]=null;this.owner.save();this.redraw();});
       const loops=line(),size=el("select");size.setAttribute("aria-label","Duración de loop");
       for(const n of [.125,.25,.5,1,2,4,8,16])size.add(new Option((n<1?"1/"+(1/n):n)+" beats",n,false,n===this.s.loopBeats));
       size.onchange=()=>{this.s.loopBeats=Number(size.value);this.owner.save();};
@@ -423,7 +499,7 @@
       slider(fx,"LP ↔ HP",-1,1,.01,this.s.filter,v=>{this.s.filter=v;this.apply();});
       slider(fx,"Eco",0,.65,.01,this.s.echo,v=>{this.s.echo=v;this.apply();});
       ["Graves","Medios","Agudos"].forEach((n,i)=>{slider(fx,n,-15,12,.5,this.s.eq[i],v=>{this.s.eq[i]=v;this.apply();});
-        button(fx,"Atenuar "+n.toLowerCase(),e=>{this.s.kills[i]=!this.s.kills[i];e.currentTarget.setAttribute("aria-pressed",String(this.s.kills[i]));this.apply();this.owner.save();}).setAttribute("aria-pressed",String(this.s.kills[i]));});
+        button(fx,"Kill "+n.toLowerCase(),e=>{this.s.kills[i]=!this.s.kills[i];e.currentTarget.setAttribute("aria-pressed",String(this.s.kills[i]));this.apply();this.owner.save();}).setAttribute("aria-pressed",String(this.s.kills[i]));});
       const liveFx=line(fx);
       const mode=el("select");mode.setAttribute("aria-label","FX Deck "+this.id);
       for(const k of ["Limpio","Flanger","Phaser","Bitcrusher"])mode.add(new Option(k,k,false,this.fx===k));

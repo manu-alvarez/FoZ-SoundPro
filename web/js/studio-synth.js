@@ -7,7 +7,7 @@
   const scales={"Cromática":[0,1,2,3,4,5,6,7,8,9,10,11],"Mayor":[0,2,4,5,7,9,11],"Menor natural":[0,2,3,5,7,8,10],"Menor armónica":[0,2,3,5,7,8,11],"Dórica":[0,2,3,5,7,9,10],"Frigia":[0,1,3,5,7,8,10],"Pentatónica":[0,3,5,7,10],"Blues":[0,3,5,6,7,10]};
   const chords={"Single":[0],"Power":[0,7],"Triada":[0,4,7],"7ª":[0,4,7,10],"Sus2":[0,2,7],"Sus4":[0,5,7]};
   const base={osc:"sawtooth",osc2:"triangle",blend:.35,sub:.08,noise:0,pwm:.5,semi:0,detune:7,unison:1,
-    filter:"lowpass",cut:2600,q:.8,filterEnv:900,keyTrack:.15, steep:false,a:.014,d:.17,s:.6,r:.23,fa:.01,fd:.15,fs:.2,fr:.18,
+    pink:false,subDown:false,ring:0,filter:"lowpass",cut:2600,q:.8,filterEnv:900,keyTrack:.15, steep:false,a:.014,d:.17,s:.6,r:.23,fa:.01,fd:.15,fs:.2,fr:.18,
     mono:false,glide:0,lfo:"sine",lfo2:"triangle",lfoHz:4.8,lfo2Hz:1.2,lfoPitch:0,lfoFilter:0,lfoSync:false,lfo2Sync:false};
   const factory={
     "808 Sub":{osc:"sine",osc2:"triangle",blend:.1,sub:.05,cut:360,q:.5,a:.004,d:.38,s:.85,r:.32},
@@ -32,12 +32,12 @@
   const set=(p,v,t)=>p.setTargetAtTime(v,t,.009);
   function patch(raw){
     const p={...base};raw||={};
-    const values={blend:[0,1],sub:[0,.8],noise:[0,.4],pwm:[.06,.94],semi:[-24,24],detune:[0,45],unison:[1,5],cut:[40,18000],
+    const values={blend:[0,1],sub:[0,.8],noise:[0,.4],ring:[0,1],pwm:[.06,.94],semi:[-24,24],detune:[0,45],unison:[1,5],cut:[40,18000],
       q:[.2,12],filterEnv:[-12000,12000],keyTrack:[0,1],a:[.003,2],d:[.01,2],s:[0,1],r:[.02,2],fa:[.003,2],fd:[.01,2],fs:[0,1],fr:[.02,2],
       glide:[0,.5],lfoHz:[.08,24],lfo2Hz:[.08,24],lfoPitch:[0,100],lfoFilter:[0,3000]};
     for(const [k,[a,b]] of Object.entries(values))p[k]=finite(raw[k],a,b,p[k]);
     p.unison=Math.round(p.unison);p.semi=Math.round(p.semi);
-    for(const k of ["mono","steep","lfoSync","lfo2Sync"])p[k]=!!raw[k];
+    for(const k of ["mono","steep","lfoSync","lfo2Sync","pink","subDown"])p[k]=!!raw[k];
     for(const k of ["osc","osc2"])if(forms.includes(raw[k]))p[k]=raw[k];
     for(const k of ["lfo","lfo2"])if(forms.slice(0,4).includes(raw[k]))p[k]=raw[k];
     if(filters.includes(raw.filter))p.filter=raw.filter;
@@ -98,6 +98,11 @@
         if(p.mono&&p.glide&&start)osc.frequency.exponentialRampToValueAtTime(f*mult,t+p.glide);
         osc.detune.value=det+bend;
         osc.connect(g);
+        if(p.ring>.001&&mult===1){
+          const ring=ctx.createOscillator(),depth=make(vol*p.ring*.7);
+          ring.frequency.value=f*1.5;ring.connect(depth);depth.connect(g.gain);ring.start(t);
+          sources.push(ring);nodes.push(ring,depth);
+        }
         if(pan&&ctx.createStereoPanner){
           const sp=ctx.createStereoPanner();sp.pan.value=pan;g.connect(sp);sp.connect(mix);nodes.push(sp);
         }else g.connect(mix);
@@ -109,10 +114,17 @@
         add(p.osc,1,(1-p.blend)*.78/p.unison,spread*p.detune,spread*.65);
       }
       add(p.osc2,2**(p.semi/12),p.blend*.76,p.detune*.5);
-      add("sine",.5,p.sub*.7,0);
+      add("sine",p.subDown ? .25 : .5,p.sub*.7,0);
       if(p.noise>.001){
         const noise=ctx.createBufferSource(),g=make(p.noise),buf=ctx.createBuffer(1,16384,ctx.sampleRate),x=buf.getChannelData(0);
-        let seed=14781;for(let i=0;i<x.length;i++){seed=(Math.imul(seed,1664525)+1013904223)|0;x[i]=seed/2147483648;}
+        let seed=14781,b0=0,b1=0,b2=0;
+        for(let i=0;i<x.length;i++){
+          seed=(Math.imul(seed,1664525)+1013904223)|0;const white=seed/2147483648;
+          if(p.pink){
+            b0=.99765*b0+white*.099046; b1=.963*b1+white*.2965164;b2=.57*b2+white*1.0526913;
+            x[i]=(b0+b1+b2+white*.1848)*.16;
+          }else x[i]=white;
+        }
         noise.buffer=buf;noise.loop=true;noise.connect(g);g.connect(mix);noise.start(t);
         sources.push(noise);nodes.push(noise,g);
       }
@@ -300,7 +312,9 @@
       cards.append(tpl);
       const controls=el("div","","pro-control-grid");
       select(controls,"OSC 1",forms,s.patch.osc,v=>s.patch.osc=v);select(controls,"OSC 2",forms,s.patch.osc2,v=>s.patch.osc2=v);
-      range(controls,"Mezcla OSC 2","blend",0,1,.01);range(controls,"OSC 2 semitonos","semi",-24,24,1);range(controls,"Sub","sub",0,.8,.01);range(controls,"Ruido blanco","noise",0,.4,.01);
+      range(controls,"Mezcla OSC 2","blend",0,1,.01);range(controls,"OSC 2 semitonos","semi",-24,24,1);range(controls,"Sub","sub",0,.8,.01);range(controls,"Ruido","noise",0,.4,.01);
+      toggle(controls,"Ruido rosa",s.patch.pink,v=>s.patch.pink=v);toggle(controls,"Sub −2 octavas",s.patch.subDown,v=>s.patch.subDown=v);
+      range(controls,"Ring mod","ring",0,1,.025);
       range(controls,"Ancho pulso","pwm",.06,.94,.01);range(controls,"Unison","unison",1,5,1);range(controls,"Detune","detune",0,45,1);
       select(controls,"Filtro",filters,s.patch.filter,v=>s.patch.filter=v);
       range(controls,"Cutoff Hz","cut",40,18000,10);range(controls,"Resonancia","q",.2,12,.1);range(controls,"Env filtro","filterEnv",-12000,12000,50);range(controls,"Key tracking","keyTrack",0,1,.01);

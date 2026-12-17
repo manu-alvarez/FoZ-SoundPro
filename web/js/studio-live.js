@@ -76,7 +76,7 @@
         let node;
         try{
           if(!c.audioWorklet)throw Error("AudioWorklet no disponible");
-          this.worklet ||= c.audioWorklet.addModule(new URL("workers/mixtape-capture.js",document.baseURI));
+          this.worklet ||= c.audioWorklet.addModule(new URL("workers/mixtape-capture.js?v=1.7.1",document.baseURI));
           await this.worklet;node=new AudioWorkletNode(c,"foz-mixtape-capture",{outputChannelCount:[1]});
           node.port.onmessage=({data})=>{if(data==="stopped")rec.ack?.();else this.chunk(rec,data);};
         }catch{
@@ -181,7 +181,7 @@
       const n=e.target.closest?.("input[type=range],button");
       const map=n&&this.identity(n);if(!map)return;
       if(map.kind==="button"&&!n.matches(".pad, .dj-card .pro-toggle, #tab-mixer button[aria-pressed]"))return;
-      if(map.kind==="button"&&/^(Retirar|Base activa|Beat actual|Clip Looper|Cambiar)/.test(map.label))return;
+      if(map.kind==="button"&&/^(Retirar|Base activa|Beat actual|Clip Looper|Capturar|Cambiar|Borrar|Renombrar)/.test(map.label))return;
       if(n.disabled)return;
       e.preventDefault();e.stopImmediatePropagation();
       this.target=map;this.say("Mueve un fader o pulsa un pad del controlador para asignarlo.");

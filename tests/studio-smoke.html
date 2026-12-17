@@ -38,6 +38,13 @@ async function smoke(){
   deck.stop();deck.s.bpm=120;deck.flipLoop(.25,.75);deck.start(.3);
   expect(deck.voice.node.loop && deck.voice.node.loopEnd===.75,'Deck loop');
   f.fozDJ.s.x=1;deck.apply();expect(f.fozDJ.cross()[0]<.001,'DJ crossfader');
+  if(deck.grabLive){
+    await f.fozSequencer.start();
+    await deck.grabLive('sequencer');
+    f.fozSequencer.stop();
+    expect(deck.s.title==='Beat · compás en vivo','Deck live capture: '+deck.status.textContent);
+  }
+
   const worker=new f.Worker(new URL('workers/deck-stretch.js',d.baseURI));
   const wave=Float32Array.from({length:22050},(_,i)=>.3*Math.sin(2*Math.PI*440*i/22050));
   const stretched=await new Promise((resolve,reject)=>{

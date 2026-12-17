@@ -59,6 +59,20 @@
       chain(input,a,b);return b;
     });
   }
+  function isolator(ctx,source,destination){
+    const dry=gain(ctx),wet=gain(ctx,0);
+    chain(source,dry,destination);
+    const [low,upper]=split(ctx,source,240),[la,lb]=split(ctx,low,2500),[mid,high]=split(ctx,upper,2500);
+    const bands=[gain(ctx),gain(ctx),gain(ctx)];
+    la.connect(bands[0]);lb.connect(bands[0]);mid.connect(bands[1]);high.connect(bands[2]);
+    for(const node of bands)node.connect(wet);
+    wet.connect(destination);
+    return kills=>{
+      const active=kills.some(Boolean);
+      set(ctx,dry.gain,active?0:1);set(ctx,wet.gain,active?1:0);
+      bands.forEach((g,i)=>set(ctx,g.gain,kills[i]?0:1));
+    };
+  }
   function compressor(ctx,t) {
     const c=ctx.createDynamicsCompressor();
     c.threshold.value=t;c.knee.value=9;c.ratio.value=3;c.attack.value=.012;c.release.value=.15;
@@ -219,5 +233,5 @@
       },silence(on){set(ctx,gate.gain,on?0:1);}
     };
   }
-  window.FoZMix={channels,centers,types,presets,normalize,finite,ceiling,makeMix,makeMaster};
+  window.FoZMix={channels,centers,types,presets,normalize,finite,ceiling,makeMix,makeMaster,isolator};
 })();

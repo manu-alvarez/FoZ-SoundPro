@@ -2155,3 +2155,5 @@ input[type="range"]::-webkit-slider-thumb {
 .studio-step[aria-pressed=true] {background:#42ead7;opacity:calc(.48 + var(--velocity,.8)*.52)}
 .studio-step.studio-tail:not([aria-pressed=true]) {background:#22656d}
 #tab-synth input[type=number] {margin-left:.5rem;width:4.7rem;color:#e3efff;background:#15263e;border:1px solid #364d6b;border-radius:.35rem;padding:.3rem}
+.dj-zoom {display:block;width:100%;height:64px;background:#091221;margin-bottom:.6rem}
+.dj-card input[type=text] {max-width:100%;color:#e3efff;background:#15263e;border:1px solid #364d6b;border-radius:.35rem;padding:.4rem}
