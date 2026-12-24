@@ -3,11 +3,11 @@
  * ============================================================================
  * Generación asistida de patrones rítmicos con tres rutas complementarias:
  *
- * 1. FoZ Local Bridge (http://127.0.0.1:8765) — proxy local hacia Ollama.
+ * 1. FoZ Local Bridge (configurado por el usuario) — proxy local hacia Ollama.
  *    Ruta recomendada desde orígenes HTTPS (GitHub Pages), porque el navegador
  *    bloquea el HTTP directo a IPs privadas (contenido mixto / PNA).
- * 2. Ollama directo (p. ej. Tailscale http://100.100.x.x:11434) — funciona desde
- *    orígenes locales (http://127.0.0.1:9200) si Ollama permite CORS
+ * 2. Ollama directo (configurado por el usuario) — funciona desde
+ *    orígenes locales si Ollama permite CORS
  *    (variable OLLAMA_ORIGINS). Diagnóstico triple: online / alcanzable sin
  *    CORS / no accesible.
  * 3. API del usuario compatible con OpenAI (baseUrl + apiKey + modelo).
@@ -20,6 +20,9 @@
 
 class FoZAIAssistant {
   constructor() {
+    // Consentimiento volátil: cada apertura empieza sin conexiones.
+    this.connectionsEnabled = false;
+    this.controllers = new Set();
     this.settings = this._loadSettings();
     this.providerStatuses = [];      // resultado del último checkConnection()
     this.activeProviderId = this.settings.activeProvider || null;
@@ -39,7 +42,7 @@ class FoZAIAssistant {
     const C = window.FoZConstants;
     return {
       version: 1,
-      activeProvider: C.AI_PROVIDER_DEFAULTS[0].id,
+      activeProvider: C.AI_PROVIDER_DEFAULTS[0]?.id || null,
       providers: C.AI_PROVIDER_DEFAULTS.map((p) => ({ ...p })),
     };
   }
@@ -49,7 +52,7 @@ class FoZAIAssistant {
       const raw = localStorage.getItem(window.FoZConstants.STORAGE_KEY_AI_SETTINGS);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.providers) && parsed.providers.length) {
+        if (parsed && Array.isArray(parsed.providers)) {
           return this._sanitizeSettings(parsed);
         }
       }
@@ -193,11 +196,22 @@ class FoZAIAssistant {
   // AUTENTICACIÓN / UTILES DE RED
   // ===========================================================================
 
+  setConnectionsEnabled(enabled) {
+    this.connectionsEnabled = enabled === true;
+    if (!this.connectionsEnabled) {
+      this.controllers.forEach(controller => controller.abort());
+      this.controllers.clear();
+      this.providerStatuses = [];
+    }
+  }
+
   _fetchWithTimeout(url, options = {}, timeoutMs = 2500) {
+    if (!this.connectionsEnabled) return Promise.reject(new Error("Conexiones desactivadas para esta sesión."));
     const controller = new AbortController();
+    this.controllers.add(controller);
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     return fetch(url, { ...options, signal: controller.signal })
-      .finally(() => clearTimeout(timer));
+      .finally(() => { clearTimeout(timer); this.controllers.delete(controller); });
   }
 
   // ===========================================================================
@@ -214,6 +228,9 @@ class FoZAIAssistant {
    *  - auth:      el servidor responde pero rechaza la API key.
    */
   async probeProvider(provider) {
+    if (!this.connectionsEnabled) {
+      return { id: provider?.id || null, online: false, reachable: false, corsOk: false, authError: false, paused: true, detail: "Conexiones desactivadas. Actívalas voluntariamente en Diagnóstico.", models: [] };
+    }
     if (!provider || provider.enabled === false) {
       return { id: provider ? provider.id : null, online: false, reachable: false, corsOk: false, authError: false, detail: "Desactivado", models: [] };
     }
@@ -340,7 +357,7 @@ class FoZAIAssistant {
     for (const s of statuses) if (s && s.models) s.models = s.models.map((m) => (typeof m === "object" ? m : { name: m }));
     this.providerStatuses = statuses;
 
-    const onlineIds = statuses.filter((s) => s.online).map((s) => s.id);
+    const onlineIds = this.connectionsEnabled ? statuses.filter((s) => s.online).map((s) => s.id) : [];
     const chosenId = onlineIds.includes(this.settings.activeProvider) && (this.getProvider(this.settings.activeProvider) || {}).enabled !== false
       ? this.settings.activeProvider
       : (onlineIds[0] || null);
@@ -702,6 +719,7 @@ class FoZAIAssistant {
    * - kind "openai": no aplica (los modelos de API no se "descargan").
    */
   async pullModel(providerId, modelName) {
+    if (!this.connectionsEnabled) throw new Error("Activa voluntariamente las conexiones en Diagnóstico.");
     const provider = this.getProvider(providerId);
     if (!provider) throw new Error("Proveedor no encontrado.");
     const model = String(modelName || provider.model || "").trim();
@@ -743,6 +761,7 @@ class FoZAIAssistant {
   async _pullViaBridge(bridgeProvider, model, host) {
     const payload = { model };
     if (host) payload.host = host;
+    if (!this.connectionsEnabled) throw new Error("Conexiones desactivadas.");
     const resp = await fetch(`${bridgeProvider.baseUrl}/api/pull`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

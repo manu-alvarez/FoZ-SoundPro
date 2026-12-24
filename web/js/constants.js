@@ -54,14 +54,9 @@ const FoZConstants = {
     "stab_dark", "horn_slap",
   ],
 
-  // Proveedores de IA por defecto (editables por el usuario en Diagnóstico).
-  // - bridge: FoZ Local Bridge en la propia máquina (proxy hacia Ollama)
-  // - ollama: servidor Ollama directo vía Tailscale (requiere OLLAMA_ORIGINS para CORS)
-  AI_PROVIDER_DEFAULTS: [
-    { id: "bridge-local", kind: "bridge", name: "FoZ Local Bridge", baseUrl: "http://127.0.0.1:8765", apiKey: "", model: "", enabled: true },
-    { id: "ollama-ts-2", kind: "ollama", name: "Ollama Tailscale .2.10", baseUrl: "http://100.100.2.10:11434", apiKey: "", model: "", enabled: true },
-    { id: "ollama-ts-1", kind: "ollama", name: "Ollama Tailscale .1.10", baseUrl: "http://100.100.1.10:11434", apiKey: "", model: "", enabled: true },
-  ],
+  // Red opcional: no preconfigurar infraestructura privada en el sitio público.
+  // El usuario añade su propio proveedor y habilita conexiones por sesión.
+  AI_PROVIDER_DEFAULTS: [],
 
   // Almacenamiento
   STORAGE_KEY_REC_SETTINGS: "foz_soundpro_rec_settings",

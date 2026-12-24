@@ -684,7 +684,7 @@
           </div>
           <div class="ai-connection-indicator-card" id="ai-bridge-status-card">
             <span class="indicator-icon">🔌</span>
-            <span id="ai-bridge-status-text">Comprobando conexión con Ollama...</span>
+            <span id="ai-bridge-status-text">Modo offline · conexiones opcionales</span>
           </div>
         </div>
 
@@ -844,7 +844,7 @@
           <div class="diag-card">
             <h3 class="card-heading">🤖 FoZ Local Bridge & Ollama</h3>
             <table class="diag-table">
-              <tr><td>URL del Puente:</td><td><code id="diag-bridge-url">http://127.0.0.1:8765</code></td></tr>
+              <tr><td>URL del Puente:</td><td><code id="diag-bridge-url">(sin puente definido)</code></td></tr>
               <tr><td>Estado del Puente:</td><td id="diag-bridge-status">Desconectado</td></tr>
               <tr><td>Modelos Detectados:</td><td id="diag-bridge-models">Ninguno (Modo reglas)</td></tr>
               <tr><td>Soporte LMMS:</td><td id="diag-lmms-status">Comprobando...</td></tr>
@@ -865,6 +865,10 @@
               🔴 <em>no accesible</em> · 🔑 <em>clave denegada</em>.
             </p>
 
+            <div class="diag-actions">
+              <button type="button" class="btn-secondary" id="btn-ai-network-toggle" aria-pressed="false">Activar conexiones para esta sesión</button>
+              <p class="diag-note">Nada se consulta al abrir FoZ. Añade tu propio proveedor y activa únicamente si quieres contactar los proveedores habilitados. Desactivar cancela los sondeos; al recargar vuelves al modo offline.</p>
+            </div>
             <div id="ai-provider-list" class="ai-provider-list"></div>
 
             <div class="ai-prov-add-form">
@@ -876,14 +880,14 @@
                   <option value="openai">API compatible OpenAI (clave propia)</option>
                 </select>
                 <input type="text" id="ai-prov-name" class="form-input" maxlength="80" placeholder="Nombre (ej. Ollama Servidor 1)">
-                <input type="text" id="ai-prov-url" class="form-input" maxlength="200" placeholder="http://100.100.2.10:11434">
+                <input type="text" id="ai-prov-url" class="form-input" maxlength="200" placeholder="URL de tu proveedor (HTTP local o HTTPS)">
               </div>
               <div class="ai-prov-form-row">
                 <input type="password" id="ai-prov-key" class="form-input" maxlength="300" placeholder="API key (solo para tipo OpenAI) — se guarda SOLO en este navegador" autocomplete="off">
                 <input type="text" id="ai-prov-model" class="form-input" maxlength="120" placeholder="Modelo preferido (opcional, ej. qwen3.5:4b)">
                 <button id="btn-ai-prov-add" class="btn-primary">➕ Añadir</button>
               </div>
-              <p class="diag-note api-key-note">🔐 La API key <strong>nunca</strong> sale de este navegador ni viaja por el puente: solo se usa en la llamada HTTPS directa a tu API.</p>
+              <p class="diag-note api-key-note">🔐 Tu clave permanece en el almacenamiento local y solo se envía al proveedor configurado al usar su API; no se envía al puente.</p>
             </div>
 
             <div class="ai-prov-pull-form">
@@ -896,7 +900,7 @@
               <p class="diag-note" id="ai-pull-status">La descarga puede tardar varios minutos según el tamaño del modelo (GB).</p>
             </div>
 
-            <p id="ai-prov-status" class="diag-note">Proveedores: comprobando...</p>
+            <p id="ai-prov-status" class="diag-note">Proveedores: conexiones desactivadas</p>
           </div>
 
           <!-- Instrucciones multiplataforma -->
@@ -939,7 +943,7 @@
   <div id="toast-notification" class="toast-notification" role="alert" aria-live="polite"></div>
 
   <!-- Scripts del núcleo (el ORDEN importa: constantes → motor → módulos → app) -->
-  <script src="js/constants.js?v=1.7.1"></script>
+  <script src="js/constants.js?v=1.7.1-network-optin"></script>
   <script src="js/studio-mix.js?v=1.7.1"></script>
   <script src="js/studio-mix-ui.js?v=1.7.1"></script>
   <script src="js/studio-store.js?v=1.7.1"></script>
@@ -956,16 +960,16 @@
   <script src="js/pads.js?v=1.7.1"></script>
   <script src="js/base-library.js?v=1.7.1"></script>
   <script src="js/rec-studio.js?v=1.7.1"></script>
-  <script src="js/ai-assistant.js"></script>
+  <script src="js/ai-assistant.js?v=1.7.1-network-optin"></script>
   <script src="js/clip-looper.js?v=1.7.1"></script>
   <script src="js/sound-library.js?v=1.7.1"></script>
-  <script src="js/app.js?v=1.7.1"></script>
+  <script src="js/app.js?v=1.7.1-network-optin"></script>
 
   <!-- Service Worker para soporte offline PWA -->
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=1.5.1', {updateViaCache:'none'}).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=1.7.1-network-optin', {updateViaCache:'none'}).catch(err => {
           console.log('Service Worker omitido en este entorno:', err.message);
         });
       });

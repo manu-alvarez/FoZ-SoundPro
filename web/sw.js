@@ -5,12 +5,12 @@
  * de la estación de producción musical sin conexión a Internet.
  */
 
-const CACHE_NAME = "foz-soundpro-v1.7.1";
+const CACHE_NAME = "foz-soundpro-v1.7.1-network-optin";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./css/style.css?v=1.7.1",
-  "./js/constants.js?v=1.7.1",
+  "./js/constants.js?v=1.7.1-network-optin",
   "./js/studio-mix.js?v=1.7.1",
   "./js/studio-mix-ui.js?v=1.7.1",
   "./js/studio-store.js?v=1.7.1",
@@ -32,10 +32,10 @@ const ASSETS_TO_CACHE = [
   "./js/pads.js?v=1.7.1",
   "./js/base-library.js?v=1.7.1",
   "./js/rec-studio.js?v=1.7.1",
-  "./js/ai-assistant.js",
+  "./js/ai-assistant.js?v=1.7.1-network-optin",
   "./js/clip-looper.js?v=1.7.1",
   "./js/sound-library.js?v=1.7.1",
-  "./js/app.js?v=1.7.1",
+  "./js/app.js?v=1.7.1-network-optin",
   "./manifest.json",
   "./icons/logo.svg",
   "./icons/icon-192.png",

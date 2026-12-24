@@ -1312,7 +1312,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const KIND_LABELS = { bridge: "Puente", ollama: "Ollama", openai: "API" };
 
   function providerStateLabel(s) {
-    if (!s) return { icon: "⚪", text: "Sin sondear" };
+    if (!s || s.paused) return { icon: "⚪", text: "Sin sondear" };
     if (s.online) return { icon: "🟢", text: "online" };
     if (s.authError) return { icon: "🔑", text: "clave denegada" };
     if (s.reachable && !s.corsOk) return { icon: "🟡", text: "alcanzable (sin CORS)" };
@@ -1321,6 +1321,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateProvStatusNote(statuses) {
     if (!provStatusNote) return;
+    if (!ai.connectionsEnabled) { provStatusNote.textContent = "Conexiones desactivadas; FoZ funciona offline."; return; }
     const enabled = ai.getProviders().filter((p) => p.enabled !== false);
     if (!enabled.length) {
       provStatusNote.textContent = "Sin proveedores definidos: la generación usa el motor heurístico offline.";
@@ -1494,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
       provKey.value = "";
       provModel.value = "";
       renderPullTargets();
-      showToast("Proveedor añadido; comprobando estado...");
+      showToast(ai.connectionsEnabled ? "Proveedor añadido; comprobando estado..." : "Proveedor guardado. Conexiones aún desactivadas.");
       refreshBridgeStatus();
     });
   }
@@ -1544,6 +1545,13 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAIProviders(status);
     updateProvStatusNote(status.statuses);
   }
+  const networkToggle = document.getElementById("btn-ai-network-toggle");
+  if (networkToggle) networkToggle.addEventListener("click", () => {
+    ai.setConnectionsEnabled(!ai.connectionsEnabled);
+    networkToggle.setAttribute("aria-pressed", String(ai.connectionsEnabled));
+    networkToggle.textContent = ai.connectionsEnabled ? "Desactivar conexiones" : "Activar conexiones para esta sesión";
+    refreshBridgeStatus();
+  });
   refreshBridgeStatus();
 
   btnGenerateAi.addEventListener("click", async () => {

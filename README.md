@@ -159,3 +159,11 @@ Para ejecutar las 6 fases de validación técnica automatizada:
 - [Soporte CLI de LMMS](docs/LMMS_CLI.md) — Capacidades headless y renderizado del DAW.
 - [Arquitectura del Sistema](docs/ARCHITECTURE.md) — Capas, flujo de datos y modelo de seguridad.
 - [Hoja de Ruta](docs/ROADMAP.md) — Fases completadas.
+
+
+### Revisión de privacidad del frontend (24/12/2026)
+
+- En este candidato, la interfaz comienza en modo sin conexión a proveedores: ningún servidor privado se precarga ni se sondea automáticamente. El usuario configura y activa los proveedores por sesión desde Diagnóstico; al recargar, las conexiones vuelven a estar desactivadas.
+- Se han mantenido los módulos y el motor de audio existentes. No se han alterado bancos ni patrones ni se han reproducido/generado audios durante la auditoría.
+- Validación del candidato: arranque y recarga sin solicitudes de proveedor; activación/revocación con proveedor simulado y bloqueo de descarga sin consentimiento. La página cargó las 261 muestras de sus manifiestos públicos en navegador aislado, sin reproducción. El workflow de aceptación reconstruye el ZIP y el SHA-256 desde el árbol de código; no hay ZIP versionado en Git.
+- Pendiente de publicación y de verificación del workflow completo en el destino.
