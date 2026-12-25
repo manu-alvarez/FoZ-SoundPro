@@ -1552,7 +1552,7 @@ document.addEventListener("DOMContentLoaded", () => {
     networkToggle.textContent = ai.connectionsEnabled ? "Desactivar conexiones" : "Activar conexiones para esta sesión";
     refreshBridgeStatus();
   });
-  if (window.FOZ_PRIVATE_STUDIO) {
+  if (window.FOZ_PRIVATE_STUDIO || window.FOZ_PUBLIC_API) {
     if (networkToggle) {
       networkToggle.setAttribute("aria-pressed", "true");
       networkToggle.textContent = "Desactivar conexiones";

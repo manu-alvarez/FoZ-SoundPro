@@ -56,7 +56,7 @@ const FoZConstants = {
 
   // Red opcional: no preconfigurar infraestructura privada en el sitio público.
   // El usuario añade su propio proveedor y habilita conexiones por sesión.
-  AI_PROVIDER_DEFAULTS: window.FOZ_PRIVATE_STUDIO ? [{id:"foz-private",kind:"bridge",name:"IA local · VPS + Mac",baseUrl:location.origin,model:"foz-local-auto",enabled:true,apiKey:""}] : [],
+  AI_PROVIDER_DEFAULTS: (window.FOZ_PRIVATE_STUDIO || window.FOZ_PUBLIC_API) ? [{id:"foz-managed",kind:"bridge",name:"IA de FoZ · VPS + Mac",baseUrl:window.FOZ_PUBLIC_API || location.origin,model:"foz-local-auto",enabled:true,apiKey:""}] : [],
 
   // Almacenamiento
   STORAGE_KEY_REC_SETTINGS: "foz_soundpro_rec_settings",

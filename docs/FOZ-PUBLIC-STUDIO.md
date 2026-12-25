@@ -1,0 +1,9 @@
+# FoZ SoundPro 1.8 — IA pública con modelos locales
+
+La edición web incorpora generación de patrones rítmicos para todos los visitantes, sin inicio de sesión ni claves personales. El servicio público es `foz-rhythm-local`: Cloudflare Workers Free + Durable Object SQLite con WebSocket hibernable. Un relé saliente autenticado del VPS recibe únicamente instrucciones musicales acotadas (estilo, BPM, descripción). El modelo local principal interpreta un plan de cuatro parámetros; el respaldo local del Mac se usa si el principal no responde. FoZ construye el patrón determinista editable; no genera canciones de audio ni imita grabaciones.
+
+La web incluye reglas offline cuando la IA no responde, no está conectada o se encuentra atendiendo otra generación. No hay motor de música de pago ni cuotas artificiales por visitante; la infraestructura gratuita y una generación simultánea global establecen la capacidad real. No se publican Ollama, herramientas, claves, direcciones privadas, ni APIs administrativas. Solo se admiten los orígenes públicos del propietario, con cuerpo máximo de 4 KiB, sin almacenar prompts en disco. La credencial de transporte está en el secreto del Worker y en el almacén de credenciales de systemd del VPS, nunca en Git.
+
+Despliegue: `gateway/wrangler.jsonc` crea un Worker dedicado, sin cambios a OpenDive; `scripts/automation/public_relay.py` mantiene el WebSocket de salida y carga únicamente los dos proveedores fijados al iniciar. La API ofrece `GET /api/status` y `POST /api/generate-pattern`; el relé requiere su credencial exclusiva. Si la web está en un origen distinto a los autorizados, funciona offline.
+
+Enlaces: [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/) · [Durable Objects WebSocket hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/).

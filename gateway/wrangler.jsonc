@@ -1,0 +1,9 @@
+{
+  "name": "foz-rhythm-local",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {"bindings": [{"name": "GATE", "class_name": "RhythmGate"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["RhythmGate"]}]
+}

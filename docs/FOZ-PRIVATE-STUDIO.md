@@ -1,3 +1,5 @@
+> Propuesta histórica sustituida por el servicio público, según decisión del propietario. Véase FOZ-PUBLIC-STUDIO.md.
+
 # FoZ SoundPro 1.8 — estudio privado
 
 El modelo interpreta tempo, swing, densidad y síncopa; el secuenciador construye el ritmo. El asistente de FoZ diseña **patrones rítmicos editables**, no canciones cantadas ni un generador de audio tipo Suno. Utiliza los modelos locales ya instalados, sin nuevas dependencias, descargas o cuotas de IA externas. La publicación estática sigue siendo utilizable offline. La edición privada permite generar con IA local desde la misma página HTTPS, a través de Tailscale Serve (no Funnel), con una sola solicitud simultánea. El modelo principal y el respaldo se configuran al arrancar mediante dos parámetros `--provider LABEL BASE_URL MODEL`; solo se autorizan esos modelos y destinos, sin descargas o ejecución de comandos. Se devuelve el proveedor realmente utilizado o, ante un fallo, se activa el motor offline de la web. El navegador no guarda claves compartidas ni recibe direcciones de modelos.

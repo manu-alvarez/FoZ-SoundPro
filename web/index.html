@@ -861,7 +861,7 @@
 
             <div class="diag-actions">
               <button type="button" class="btn-secondary" id="btn-ai-network-toggle" aria-pressed="false">Activar conexiones para esta sesión</button>
-              <p class="diag-note">En la versión pública nada se consulta al abrir FoZ. Añade tu propio proveedor y activa únicamente si quieres contactar los proveedores habilitados. Desactivar cancela los sondeos; al recargar vuelves al modo offline.</p>
+              <p class="diag-note">FoZ usa el servicio de IA de patrones, sin claves personales. Solo envía la descripción musical al pulsar Generar Patrón. Puedes desactivar la conexión y seguir creando offline.</p>
             </div>
             <div id="ai-provider-list" class="ai-provider-list"></div>
 
@@ -945,8 +945,8 @@
   <div id="toast-notification" class="toast-notification" role="alert" aria-live="polite"></div>
 
   <!-- Scripts del núcleo (el ORDEN importa: constantes → motor → módulos → app) -->
-  <script src="js/local-studio.js?v=1.8.0"></script>
-  <script src="js/constants.js?v=1.8.0"></script>
+  <script src="js/local-studio.js?v=1.8.0-public"></script>
+  <script src="js/constants.js?v=1.8.0-public"></script>
   <script src="js/studio-mix.js?v=1.7.1"></script>
   <script src="js/studio-mix-ui.js?v=1.7.1"></script>
   <script src="js/studio-store.js?v=1.7.1"></script>
@@ -963,17 +963,17 @@
   <script src="js/pads.js?v=1.7.1"></script>
   <script src="js/base-library.js?v=1.7.1"></script>
   <script src="js/rec-studio.js?v=1.7.1"></script>
-  <script src="js/ai-assistant.js?v=1.8.0"></script>
+  <script src="js/ai-assistant.js?v=1.8.0-public"></script>
   <script src="js/clip-looper.js?v=1.7.1"></script>
   <script src="js/sound-library.js?v=1.7.1"></script>
-  <script src="js/app.js?v=1.8.0"></script>
+  <script src="js/app.js?v=1.8.0-public"></script>
   <script src="js/workspace.js?v=1.8.0"></script>
 
   <!-- Service Worker para soporte offline PWA -->
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=1.8.0-local-studio', {updateViaCache:'none'}).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=1.8.0-public', {updateViaCache:'none'}).catch(err => {
           console.log('Service Worker omitido en este entorno:', err.message);
         });
       });

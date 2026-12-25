@@ -21,9 +21,9 @@
 class FoZAIAssistant {
   constructor() {
     // Consentimiento volátil: cada apertura empieza sin conexiones.
-    this.connectionsEnabled = window.FOZ_PRIVATE_STUDIO === true;
+    this.connectionsEnabled = Boolean(window.FOZ_PRIVATE_STUDIO || window.FOZ_PUBLIC_API);
     this.controllers = new Set();
-    this.settings = window.FOZ_PRIVATE_STUDIO ? this._defaultSettings() : this._loadSettings();
+    this.settings = (window.FOZ_PRIVATE_STUDIO || window.FOZ_PUBLIC_API) ? this._defaultSettings() : this._loadSettings();
     this.providerStatuses = [];      // resultado del último checkConnection()
     this.activeProviderId = this.settings.activeProvider || null;
     this.lastGeneratedResult = null;
@@ -241,7 +241,7 @@ class FoZAIAssistant {
 
   async _probeBridge(provider) {
     try {
-      const resp = await this._fetchWithTimeout(`${provider.baseUrl}/api/status`, {}, window.FOZ_PRIVATE_STUDIO ? 5000 : 2500);
+      const resp = await this._fetchWithTimeout(`${provider.baseUrl}/api/status`, {}, (window.FOZ_PRIVATE_STUDIO || window.FOZ_PUBLIC_API) ? 5000 : 2500);
       if (resp.ok) {
         const data = await resp.json();
         const models = Array.isArray(data.localModels) ? data.localModels : [];
