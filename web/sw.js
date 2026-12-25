@@ -5,11 +5,13 @@
  * de la estación de producción musical sin conexión a Internet.
  */
 
-const CACHE_NAME = "foz-soundpro-v1.7.1-network-optin-midi-edge";
+const CACHE_NAME = "foz-soundpro-v1.8.0-workspace";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./css/style.css?v=1.7.1",
+  "./css/workspace.css?v=1.8.0",
+  "./js/workspace.js?v=1.8.0",
   "./js/constants.js?v=1.7.1-network-optin",
   "./js/studio-mix.js?v=1.7.1",
   "./js/studio-mix-ui.js?v=1.7.1",

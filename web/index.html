@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FoZ SoundPro — Beatmaker AI Studio v1.7.1</title>
+  <title>FoZ SoundPro — Beatmaker AI Studio v1.8.0</title>
   <meta name="description" content="Estación modular de producción musical digital asistida por IA para Rap, Hip Hop, Trap y música electrónica. Kit de 16 voces, Trackpad FX, grabación con beat y bases importadas.">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0a0b10">
@@ -31,6 +31,7 @@
   <meta name="twitter:image" content="https://manu-alvarez.github.io/FoZ-SoundPro/icons/icon-512.png">
 
   <link rel="stylesheet" href="css/style.css?v=1.7.1">
+  <link rel="stylesheet" href="css/workspace.css?v=1.8.0">
 </head>
 <body class="studio-app">
 
@@ -46,32 +47,14 @@
       </div>
     </div>
 
-    <!-- Controles de Transporte de Audio -->
     <div class="transport-controls" role="toolbar" aria-label="Controles de reproducción">
-      <button id="btn-play-pause" class="btn-transport btn-primary" title="Reproducir / Pausar (Espacio)" aria-label="Reproducir">
+      <div class="transport-playgroup"><button id="btn-play-pause" class="btn-transport btn-primary" title="Reproducir / Pausar (Espacio)" aria-label="Reproducir">
         <span class="transport-icon">▶</span>
         <span class="transport-label">PLAY</span>
-      </button>
-
-      <button id="btn-stop" class="btn-transport btn-secondary" title="Detener (Espacio)" aria-label="Detener">
+      </button><button id="btn-stop" class="btn-transport btn-secondary" title="Detener (Espacio)" aria-label="Detener">
         <span class="transport-icon">⏹</span>
         <span class="transport-label">STOP</span>
-      </button>
-
-      <!-- Metrónomo -->
-      <button id="btn-panic" class="btn-transport btn-secondary pro-panic" aria-pressed="false" title="Silenciar toda la salida">PANIC</button>
-      <button id="btn-metronome" class="btn-transport btn-subtle" title="Activar/Desactivar Metrónomo" aria-label="Metrónomo">
-        <span class="transport-icon">🔔</span>
-        <span class="transport-label">METRO</span>
-      </button>
-
-      <!-- Display Digital de Posición y Compás -->
-      <div class="transport-time-display" title="Posición actual de compás y pulso">
-        <span id="display-bar" class="led-bar">BAR 1</span>
-        <span id="display-step" class="led-step">PULSO 1.1</span>
-      </div>
-
-      <!-- BPM y Tempo -->
+      </button></div>
       <div class="tempo-control-group">
         <label for="input-bpm" class="control-label">BPM</label>
         <div class="tempo-stepper">
@@ -80,21 +63,24 @@
           <button id="btn-bpm-up" class="btn-step" aria-label="Aumentar BPM">+</button>
         </div>
       </div>
-
-      <!-- Swing -->
-      <div class="swing-control-group">
+      <div class="transport-time-display" title="Posición actual de compás y pulso">
+        <span id="display-bar" class="led-bar">BAR 1</span>
+        <span id="display-step" class="led-step">PULSO 1.1</span>
+      </div>
+      <details class="transport-popover" id="transport-settings"><summary aria-label="Abrir controles de transporte"><span aria-hidden="true">☷</span><span class="transport-summary-label">Controles</span></summary>
+        <div class="transport-popover-content">
+          <h2>Controles de transporte</h2>
+          <div class="transport-extra-actions"><button id="btn-metronome" class="btn-transport btn-subtle" title="Activar/Desactivar Metrónomo" aria-label="Metrónomo">
+        <span class="transport-icon">🔔</span>
+        <span class="transport-label">METRO</span>
+      </button><button id="btn-panic" class="btn-transport btn-secondary pro-panic" aria-pressed="false" title="Silenciar toda la salida">PANIC</button></div>
+          <div class="swing-control-group">
         <label for="range-swing" class="control-label">SWING <span id="label-swing-val">10%</span></label>
         <input type="range" id="range-swing" min="0" max="0.75" step="0.05" value="0.10" aria-label="Factor de Swing">
-      </div>
-
-      <!-- Master Volume -->
-      <div class="volume-control-group">
+      </div><div class="volume-control-group">
         <label for="range-master-vol" class="control-label">MASTER</label>
         <input type="range" id="range-master-vol" min="0" max="1.2" step="0.05" value="0.85" aria-label="Volumen Master">
-      </div>
-
-      <!-- Resolución del patrón (16/32/64 pasos) -->
-      <div class="steps-control-group">
+      </div><div class="steps-control-group">
         <label for="select-steps-count" class="control-label">PASOS</label>
         <select id="select-steps-count" class="form-select select-compact" title="Longitud del patrón (pasos)">
           <option value="16">16</option>
@@ -102,19 +88,18 @@
           <option value="64">64</option>
         </select>
       </div>
+          <div class="transport-meter"><span class="control-label">Monitor master</span><canvas id="master-visualizer" width="160" height="38" title="Analizador de espectro master"></canvas></div>
+        </div>
+      </details>
     </div>
-
-    <!-- Visualizador Master y Acciones Rápidas -->
     <div class="transport-actions">
-      <canvas id="master-visualizer" width="160" height="38" title="Analizador de espectro master"></canvas>
-      <div class="export-quick-buttons">
-        <button id="btn-quick-export-wav" class="btn-action btn-accent-blue" title="Exportar patrón como archivo WAV PCM 16b (con base y FX del trackpad si están activos)">
+      <details class="transport-popover export-popover" id="transport-export"><summary aria-label="Exportar patrón"><span aria-hidden="true">⇧</span> Exportar</summary>
+        <div class="transport-popover-content"><h2>Exportar patrón</h2><div class="export-quick-buttons"><button id="btn-quick-export-wav" class="btn-action btn-accent-blue" title="Exportar patrón como archivo WAV PCM 16b (con base y FX del trackpad si están activos)">
           <span>💾 WAV</span>
-        </button>
-        <button id="btn-quick-export-midi" class="btn-action btn-accent-pink" title="Exportar patrón como archivo MIDI SMF1">
+        </button><button id="btn-quick-export-midi" class="btn-action btn-accent-pink" title="Exportar patrón como archivo MIDI SMF1">
           <span>🎵 MIDI</span>
-        </button>
-      </div>
+        </button></div></div>
+      </details>
     </div>
   </header>
 
@@ -125,75 +110,80 @@
 
     <!-- Navegación lateral de módulos -->
     <nav class="studio-sidebar" role="navigation" aria-label="Módulos del estudio">
-      <ul class="nav-menu">
-        <li class="nav-item">
-          <button class="nav-button active" data-tab="tab-sequencer" id="nav-btn-sequencer">
+<div class="workspace-menu-heading"><span>Módulos del estudio</span><button type="button" class="workspace-close" aria-label="Cerrar menú">×</button></div>
+<ul class="nav-menu">
+<li class="nav-group-label" data-workspace-group="create">Creación</li>
+<li class="nav-item" data-workspace-group="create">
+          <button class="nav-button" aria-controls="tab-ai" data-tab="tab-ai" id="nav-btn-ai">
+            <span class="nav-icon">🤖</span>
+            <span class="nav-text">Crear con IA</span>
+            <span class="ai-status-dot offline" id="sidebar-ai-indicator" title="Estado de IA Local"></span>
+          </button>
+        </li>
+<li class="nav-item" data-workspace-group="create">
+          <button class="nav-button active" aria-current="page" aria-controls="tab-sequencer" data-tab="tab-sequencer" id="nav-btn-sequencer">
             <span class="nav-icon">🥁</span>
             <span class="nav-text">Secuenciador</span>
           </button>
         </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-trackpad" id="nav-btn-trackpad">
-            <span class="nav-icon">🕹️</span>
-            <span class="nav-text">Trackpad FX</span>
-          </button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-pads" id="nav-btn-pads">
-            <span class="nav-icon">🎛️</span>
-            <span class="nav-text">Pads</span>
-          </button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-vocal" id="nav-btn-vocal">
-            <span class="nav-icon">🎙️</span>
-            <span class="nav-text">Record Studio</span>
-          </button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-bases" id="nav-btn-bases">
+<li class="nav-item" data-workspace-group="create">
+          <button class="nav-button" aria-controls="tab-bases" data-tab="tab-bases" id="nav-btn-bases">
             <span class="nav-icon">💿</span>
             <span class="nav-text">Bases</span>
           </button>
         </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-looper" id="nav-btn-looper">
+<li class="nav-item" data-workspace-group="create">
+          <button class="nav-button" aria-controls="tab-looper" data-tab="tab-looper" id="nav-btn-looper">
             <span class="nav-icon" aria-hidden="true">🔁</span>
             <span class="nav-text">Looper</span>
           </button>
         </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-mixer" id="nav-btn-mixer"><span class="nav-icon">🎚</span><span class="nav-text">Mixer / EQ</span></button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-dj" id="nav-btn-dj"><span class="nav-icon">◉</span><span class="nav-text">DJ Decks</span></button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-synth" id="nav-btn-synth"><span class="nav-icon">♫</span><span class="nav-text">Synth Lab</span></button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-live" id="nav-btn-live"><span class="nav-icon">⏺</span><span class="nav-text">Directo / MIDI</span></button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-ai" id="nav-btn-ai">
-            <span class="nav-icon">🤖</span>
-            <span class="nav-text">Asistente IA</span>
-            <span class="ai-status-dot offline" id="sidebar-ai-indicator" title="Estado de IA Local"></span>
+<li class="nav-group-label" data-workspace-group="perform">Interpretación</li>
+<li class="nav-item" data-workspace-group="perform">
+          <button class="nav-button" aria-controls="tab-pads" data-tab="tab-pads" id="nav-btn-pads">
+            <span class="nav-icon">🎛️</span>
+            <span class="nav-text">Pads</span>
           </button>
         </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-projects" id="nav-btn-projects">
+<li class="nav-item" data-workspace-group="perform">
+          <button class="nav-button" aria-controls="tab-synth" data-tab="tab-synth" id="nav-btn-synth"><span class="nav-icon">♫</span><span class="nav-text">Synth Lab</span></button>
+        </li>
+<li class="nav-item" data-workspace-group="perform">
+          <button class="nav-button" aria-controls="tab-trackpad" data-tab="tab-trackpad" id="nav-btn-trackpad">
+            <span class="nav-icon">🕹️</span>
+            <span class="nav-text">Trackpad FX</span>
+          </button>
+        </li>
+<li class="nav-item" data-workspace-group="perform">
+          <button class="nav-button" aria-controls="tab-dj" data-tab="tab-dj" id="nav-btn-dj"><span class="nav-icon">◉</span><span class="nav-text">DJ Decks</span></button>
+        </li>
+<li class="nav-item" data-workspace-group="perform">
+          <button class="nav-button" aria-controls="tab-live" data-tab="tab-live" id="nav-btn-live"><span class="nav-icon">⏺</span><span class="nav-text">Directo / MIDI</span></button>
+        </li>
+<li class="nav-group-label" data-workspace-group="produce">Producción</li>
+<li class="nav-item" data-workspace-group="produce">
+          <button class="nav-button" aria-controls="tab-vocal" data-tab="tab-vocal" id="nav-btn-vocal">
+            <span class="nav-icon">🎙️</span>
+            <span class="nav-text">Grabación</span>
+          </button>
+        </li>
+<li class="nav-item" data-workspace-group="produce">
+          <button class="nav-button" aria-controls="tab-mixer" data-tab="tab-mixer" id="nav-btn-mixer"><span class="nav-icon">🎚</span><span class="nav-text">Mixer / EQ</span></button>
+        </li>
+<li class="nav-item" data-workspace-group="produce">
+          <button class="nav-button" aria-controls="tab-projects" data-tab="tab-projects" id="nav-btn-projects">
             <span class="nav-icon">📁</span>
             <span class="nav-text">Proyectos</span>
           </button>
         </li>
-        <li class="nav-item">
-          <button class="nav-button" data-tab="tab-diagnostics" id="nav-btn-diagnostics">
+<li class="nav-group-label" data-workspace-group="system">Sistema</li>
+<li class="nav-item" data-workspace-group="system">
+          <button class="nav-button" aria-controls="tab-diagnostics" data-tab="tab-diagnostics" id="nav-btn-diagnostics">
             <span class="nav-icon">🔧</span>
             <span class="nav-text">Diagnóstico</span>
           </button>
         </li>
-      </ul>
+</ul>
 
       <!-- Estado inferior de la barra lateral -->
       <div class="sidebar-status-card">
@@ -238,7 +228,7 @@
             </select>
             <small id="recorded-kit-status" role="status">El kit se carga al activar el audio.</small>
           </div>
-          <details class="sound-drawer" open>
+          <details class="sound-drawer">
             <summary>Biblioteca de muestras</summary>
             <div class="recorded-kit-picker sound-search">
               <label for="library-search">Buscar</label>
@@ -663,24 +653,11 @@
       </section>
 
       <section id="tab-ai" class="studio-tab-panel">
-        <section class="pro-rack" id="studio-ai-local">
-          <h3>Ideas para el estudio · sin conexión</h3>
-          <div class="pro-toggle-row">
-            <button type="button" class="pro-toggle" data-music-idea="chords">Acordes</button>
-            <button type="button" class="pro-toggle" data-music-idea="bass">Bajo</button>
-            <button type="button" class="pro-toggle" data-music-idea="arp">Arpegio</button>
-            <button type="button" class="pro-toggle" id="btn-harmonic">Comparar tonalidades DJ</button>
-            <select id="idea-style" aria-label="Estilo para EQ">
-              <option>Club Sub</option><option>Boom Bap Warm</option><option>Trap Punch</option><option>Vocal Air</option><option>Late Night</option><option>Lo-Fi Cut</option>
-            </select>
-            <button type="button" class="pro-toggle" id="btn-idea-eq">Aplicar EQ del estilo</button>
-          </div>
-          <output id="harmonic-result"></output>
-        </section>
+
         <div class="panel-header">
           <div class="panel-title-area">
-            <h2 class="panel-title">Asistente Musical con IA Local</h2>
-            <p class="panel-description">Genera y modifica patrones mediante Ollama (puente local o directo por Tailscale), APIs del propio usuario o el motor heurístico offline.</p>
+            <h2 class="panel-title">Crear patrones musicales</h2>
+            <p class="panel-description">Genera un patrón rítmico editable con el asistente musical o las reglas disponibles sin conexión.</p>
           </div>
           <div class="ai-connection-indicator-card" id="ai-bridge-status-card">
             <span class="indicator-icon">🔌</span>
@@ -691,7 +668,7 @@
         <div class="ai-assistant-grid">
           <!-- Columna izquierda: Entrada de Prompt -->
           <div class="ai-card ai-input-card">
-            <h3 class="card-heading">Instrucción para el Asistente</h3>
+            <h3 class="card-heading">Describe tu ritmo</h3>
 
             <div class="form-group">
               <label for="ai-genre-select">Género Musical:</label>
@@ -726,7 +703,7 @@
 
           <!-- Columna derecha: Previsualización y Explicación -->
           <div class="ai-card ai-output-card">
-            <h3 class="card-heading">Resultado y Razonamiento Musical</h3>
+            <h3 class="card-heading">Resultado del patrón</h3>
 
             <div id="ai-empty-state" class="ai-empty-placeholder">
               <span class="placeholder-icon">🎼</span>
@@ -761,6 +738,20 @@
             </div>
           </div>
         </div>
+        <details class="pro-rack" id="studio-ai-local">
+          <summary>Ideas para el estudio · sin conexión</summary>
+          <div class="pro-toggle-row">
+            <button type="button" class="pro-toggle" data-music-idea="chords">Acordes</button>
+            <button type="button" class="pro-toggle" data-music-idea="bass">Bajo</button>
+            <button type="button" class="pro-toggle" data-music-idea="arp">Arpegio</button>
+            <button type="button" class="pro-toggle" id="btn-harmonic">Comparar tonalidades DJ</button>
+            <select id="idea-style" aria-label="Estilo para EQ">
+              <option>Club Sub</option><option>Boom Bap Warm</option><option>Trap Punch</option><option>Vocal Air</option><option>Late Night</option><option>Lo-Fi Cut</option>
+            </select>
+            <button type="button" class="pro-toggle" id="btn-idea-eq">Aplicar EQ del estilo</button>
+          </div>
+          <output id="harmonic-result"></output>
+        </details>
       </section>
 
       <!-- ================================================================= -->
@@ -939,6 +930,14 @@
     </main>
   </div>
 
+  <div class="workspace-backdrop" id="workspace-backdrop" hidden></div>
+  <nav class="mobile-workspace-nav" aria-label="Navegación rápida">
+    <button type="button" data-mobile-target="tab-ai"><span aria-hidden="true">✦</span>Crear</button>
+    <button type="button" data-mobile-target="tab-sequencer" aria-current="page"><span aria-hidden="true">▦</span>Beats</button>
+    <button type="button" data-mobile-menu="studio" aria-expanded="false"><span aria-hidden="true">☷</span>Estudio</button>
+    <button type="button" data-mobile-menu="all" aria-expanded="false"><span aria-hidden="true">•••</span>Más</button>
+  </nav>
+
   <!-- Modal / Notificación flotante de confirmación -->
   <div id="toast-notification" class="toast-notification" role="alert" aria-live="polite"></div>
 
@@ -964,12 +963,13 @@
   <script src="js/clip-looper.js?v=1.7.1"></script>
   <script src="js/sound-library.js?v=1.7.1"></script>
   <script src="js/app.js?v=1.7.1-network-optin"></script>
+  <script src="js/workspace.js?v=1.8.0"></script>
 
   <!-- Service Worker para soporte offline PWA -->
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=1.7.1-network-optin-midi-edge', {updateViaCache:'none'}).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=1.8.0-workspace', {updateViaCache:'none'}).catch(err => {
           console.log('Service Worker omitido en este entorno:', err.message);
         });
       });
