@@ -166,4 +166,10 @@ Para ejecutar las 6 fases de validación técnica automatizada:
 - En este candidato, la interfaz comienza en modo sin conexión a proveedores: ningún servidor privado se precarga ni se sondea automáticamente. El usuario configura y activa los proveedores por sesión desde Diagnóstico; al recargar, las conexiones vuelven a estar desactivadas.
 - Se han mantenido los módulos y el motor de audio existentes. No se han alterado bancos ni patrones ni se han reproducido/generado audios durante la auditoría.
 - Validación del candidato: arranque y recarga sin solicitudes de proveedor; activación/revocación con proveedor simulado y bloqueo de descarga sin consentimiento. La página cargó las 261 muestras de sus manifiestos públicos en navegador aislado, sin reproducción. El workflow de aceptación reconstruye el ZIP y el SHA-256 desde el árbol de código; no hay ZIP versionado en Git.
-- Pendiente de publicación y de verificación del workflow completo en el destino.
+- Publicación del commit `6bd2221f012293756803d3bfab21b1f042cb4efd`: [Pages #24](https://github.com/manu-alvarez/FoZ-SoundPro/actions/runs/51590862484) y [aceptación #20](https://github.com/manu-alvarez/FoZ-SoundPro/actions/runs/51590862401), ambas correctas. La prueba física de audio y MIDI sigue pendiente.
+
+### Control MIDI Learn
+
+- Los botones asignados a un CC MIDI se disparan una vez al cruzar el umbral 64 de abajo hacia arriba, no cada vez que el controlador repite valores altos. Los faders conservan su movimiento continuo y las asignaciones no se borran.
+- El menú Directo / MIDI permite desconectar las entradas de la sesión, retirar sus manejadores y soltar las notas; conserva las asignaciones. Los dispositivos físicamente desconectados no se registran.
+- La prueba `node tests/test_midi_controls.cjs` verifica el manejo de eventos y el estado de conexión, sin reproducir audio, formar música ni acceder a hardware. La verificación en el controlador físico/iPhone sigue pendiente.

@@ -27,7 +27,7 @@
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
   class Live {
-    constructor(){this.pending=null;this.rec=null;this.midi=null;this.learning=false;this.target=null;this.inputs=new Map();}
+    constructor(){this.pending=null;this.rec=null;this.midi=null;this.midiConnecting=false;this.midiSync=null;this.ccPressed=new Map();this.learning=false;this.target=null;this.inputs=new Map();}
     mount(panel,save){
       this.panel=panel;this.persist=save;
       document.addEventListener("click",e=>this.captureMapping(e),true);
@@ -43,7 +43,7 @@
     use(project){
       if(this.project===project)return;
       if(this.rec)this.stopCapture();
-      this.learning=false;this.target=null;this.project=project;project.studio||={};
+      this.learning=false;this.target=null;this.ccPressed.clear();this.project=project;project.studio||={};
       const value=project.studio.live||{};
       const cc={};for(const [k,v] of Object.entries(value.cc||{}).slice(0,128))
         if(/^\d{1,2}:\d{1,3}$/.test(k)&&v&&typeof v.panel==="string"&&typeof v.label==="string"&&typeof v.kind==="string")
@@ -152,20 +152,34 @@
         await fozStudioStore.remove(id);this.s.takes=this.s.takes.filter(i=>i!==id);await fozStudioStore.put("takes:"+this.project.id,this.s.takes);this.persist();this.render();
       }catch(e){this.say(e.message);}
     }
+    detachMidiInputs(){
+      this.inputs.forEach((handler,input)=>input.removeEventListener("midimessage",handler));
+      this.inputs.clear();this.ccPressed.clear();
+    }
     async midiConnect(){
-      if(this.midi){this.say(this.inputs.size+" entrada(s) MIDI conectada(s).");return;}
+      if(this.midi||this.midiConnecting)return;
       if(!navigator.requestMIDIAccess){this.say("Web MIDI no está disponible en este navegador. Usa teclado o controles táctiles.");return;}
+      this.midiConnecting=true;this.render();
       try{
         this.midi=await navigator.requestMIDIAccess({sysex:false});
-        const sync=()=>{
-          this.inputs.forEach((handler,input)=>input.removeEventListener("midimessage",handler));this.inputs.clear();
+        this.midiSync=()=>{
+          this.detachMidiInputs();
           for(const input of this.midi.inputs.values()){
+            if(input.state==="disconnected")continue;
             const handle=e=>this.message(e.data,input.id);input.addEventListener("midimessage",handle);this.inputs.set(input,handle);
           }
           window.fozSynth?.releaseKeys();this.render();this.say(this.inputs.size+" entrada(s) MIDI disponibles.");
         };
-        this.midi.addEventListener("statechange",sync);sync();
-      }catch(e){this.say("No se pudo conectar MIDI: "+e.message);}
+        this.midi.addEventListener("statechange",this.midiSync);this.midiSync();
+      }catch(e){
+        this.midiDisconnect(false);this.say("No se pudo conectar MIDI: "+e.message);
+      }finally{this.midiConnecting=false;this.render();}
+    }
+    midiDisconnect(notify=true){
+      if(this.midi&&this.midiSync)this.midi.removeEventListener("statechange",this.midiSync);
+      this.detachMidiInputs();this.midi=null;this.midiSync=null;
+      this.learning=false;this.target=null;window.fozSynth?.releaseKeys();
+      if(notify){this.render();this.say("Entradas MIDI desconectadas de esta sesión. Las asignaciones se conservan.");}
     }
     identity(n){
       const p=n.closest(".studio-tab-panel,.transport-bar"),panel=p?.id|| (p?"transport":"");
@@ -197,19 +211,26 @@
       return nodes.find(n=>label(n)===map.label)||null;
     }
     message(data,origin){
+      if(!data||data.length<2)return;
       const [status,a,b=0]=data,ch=status&15,type=status&240,id="midi:"+origin+":"+ch+":"+a;
+      if(![128,144,176,224].includes(type)||data.length<3||a>127||b>127)return;
       const cc=type===176,noteOn=type===144&&b>0,noteOff=type===128||(type===144&&!b);
       const key=(cc?0:16)+ch+":"+a;
+      // A held CC fires a mapped button once, on the low→high threshold edge.
+      // Keep state per controller/input + channel + CC; continuous sliders are unchanged.
+      const ccRise=cc&&b>=64&&!this.ccPressed.get(id);
+      if(cc){if(b>=64)this.ccPressed.set(id,true);else this.ccPressed.delete(id);}
       if(this.learning&&this.target&&(cc||noteOn)){
         this.s.cc[key]=this.target;this.target=null;this.learning=false;this.persist();this.render();this.say("Control MIDI guardado.");return;
       }
       const hit=this.s?.cc[key],node=hit&&this.resolve(hit);
       if(node&&((cc&&hit.kind==="range")||noteOn||cc)){
+        if(node.disabled)return;
         if(hit.kind==="range"){
           const min=Number(node.min),max=Number(node.max);
           node.value=min+(max-min)*b/127;
           node.dispatchEvent(new Event("input",{bubbles:true}));
-        } else if(noteOn||(cc&&b>=64)){
+        } else if(noteOn||ccRise){
           // Existing pads have a public trigger path (native controls use pointer events).
           if(node.closest("#tab-pads")&&node.dataset.voice)window.fozPads?.hit(node.dataset.voice);
           else node.click();
@@ -276,7 +297,10 @@
       });p.append(rec);
       const midi=el("section","","pro-rack"),mc=el("div","","pro-toggle-row");
       midi.append(el("h3","MIDI Learn"));
-      b(mc,this.midi?"MIDI activo · "+this.inputs.size:"Conectar controlador",()=>this.midiConnect());
+      if(this.midi){
+        mc.append(el("span",this.inputs.size+" entrada(s) MIDI activa(s)"));
+        b(mc,"Desconectar MIDI",()=>this.midiDisconnect());
+      }else b(mc,this.midiConnecting?"Conectando MIDI…":"Conectar controlador",()=>this.midiConnect()).disabled=this.midiConnecting;
       b(mc,this.learning?"Cancelar aprendizaje":"Aprender control MIDI",()=>{
         this.learning=!this.learning;this.target=null;this.render();
         if(this.learning)this.say("Abre el módulo, elige el control con un toque y mueve un control físico.");

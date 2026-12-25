@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify MIDI control edges and session lifecycle
+        run: node tests/test_midi_controls.cjs
       - name: Run six independent acceptance checks
         run: bash scripts/diagnostics/run-checks.sh
       - name: Verify portable archive payload
