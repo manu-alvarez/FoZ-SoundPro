@@ -657,7 +657,7 @@
         <div class="panel-header">
           <div class="panel-title-area">
             <h2 class="panel-title">Crear patrones musicales</h2>
-            <p class="panel-description">Genera un patrón rítmico editable con el asistente musical o las reglas disponibles sin conexión.</p>
+            <p class="panel-description">Describe el ritmo, genera un patrón editable y llévalo al secuenciador.</p>
           </div>
           <div class="ai-connection-indicator-card" id="ai-bridge-status-card">
             <span class="indicator-icon">🔌</span>
@@ -677,12 +677,15 @@
                 <option value="boombap">Boom Bap Clásico (90 BPM)</option>
                 <option value="drill">UK / NY Drill (142 BPM)</option>
                 <option value="lofi">Lo-Fi Hip Hop (85 BPM)</option>
+                <option value="breakbeat">Breakbeat (135 BPM)</option>
+                <option value="jungle">Jungle (165 BPM)</option>
+                <option value="dnb">Drum &amp; Bass (174 BPM)</option>
               </select>
             </div>
 
             <div class="form-group">
               <label for="ai-prompt-input">Descripción del Patrón o Variación:</label>
-              <textarea id="ai-prompt-input" class="form-textarea" rows="4" placeholder="Ejemplo: Genera un beat de trap oscuro con bombo agresivo en síncopa, palmas en el pulso 3 y rolls rápidos de hi-hat..."></textarea>
+              <textarea id="ai-prompt-input" class="form-textarea" rows="4" maxlength="600" placeholder="Ejemplo: Genera un beat de trap oscuro con bombo agresivo en síncopa, palmas en el pulso 3 y rolls rápidos de hi-hat..."></textarea>
             </div>
 
             <!-- Sugerencias Rápidas de Prompt -->
@@ -708,14 +711,14 @@
             <div id="ai-empty-state" class="ai-empty-placeholder">
               <span class="placeholder-icon">🎼</span>
               <p>Introduce una instrucción o selecciona un estilo y pulsa <strong>Generar Patrón</strong>.</p>
-              <p class="placeholder-subtext">El asistente evaluará la cadencia, el tempo y los instrumentos del canal GM 10.</p>
+              <p class="placeholder-subtext">Podrás editar los golpes, cambiar el tempo y exportar el MIDI.</p>
             </div>
 
             <div id="ai-result-content" class="ai-result-view" style="display: none;">
               <div class="ai-result-meta">
                 <span class="meta-tag" id="ai-result-genre">Trap</span>
                 <span class="meta-tag" id="ai-result-bpm">140 BPM</span>
-                <span class="meta-tag" id="ai-result-source">Ollama Local</span>
+                <span class="meta-tag" id="ai-result-source">Motor local</span>
               </div>
 
               <div class="ai-explanation-box">
@@ -858,7 +861,7 @@
 
             <div class="diag-actions">
               <button type="button" class="btn-secondary" id="btn-ai-network-toggle" aria-pressed="false">Activar conexiones para esta sesión</button>
-              <p class="diag-note">Nada se consulta al abrir FoZ. Añade tu propio proveedor y activa únicamente si quieres contactar los proveedores habilitados. Desactivar cancela los sondeos; al recargar vuelves al modo offline.</p>
+              <p class="diag-note">En la versión pública nada se consulta al abrir FoZ. Añade tu propio proveedor y activa únicamente si quieres contactar los proveedores habilitados. Desactivar cancela los sondeos; al recargar vuelves al modo offline.</p>
             </div>
             <div id="ai-provider-list" class="ai-provider-list"></div>
 
@@ -891,7 +894,7 @@
               <p class="diag-note" id="ai-pull-status">La descarga puede tardar varios minutos según el tamaño del modelo (GB).</p>
             </div>
 
-            <p id="ai-prov-status" class="diag-note">Proveedores: conexiones desactivadas</p>
+            <p id="ai-prov-status" class="diag-note">Proveedores: comprobando estado</p>
           </div>
 
           <!-- Instrucciones multiplataforma -->
@@ -942,7 +945,8 @@
   <div id="toast-notification" class="toast-notification" role="alert" aria-live="polite"></div>
 
   <!-- Scripts del núcleo (el ORDEN importa: constantes → motor → módulos → app) -->
-  <script src="js/constants.js?v=1.7.1-network-optin"></script>
+  <script src="js/local-studio.js?v=1.8.0"></script>
+  <script src="js/constants.js?v=1.8.0"></script>
   <script src="js/studio-mix.js?v=1.7.1"></script>
   <script src="js/studio-mix-ui.js?v=1.7.1"></script>
   <script src="js/studio-store.js?v=1.7.1"></script>
@@ -959,17 +963,17 @@
   <script src="js/pads.js?v=1.7.1"></script>
   <script src="js/base-library.js?v=1.7.1"></script>
   <script src="js/rec-studio.js?v=1.7.1"></script>
-  <script src="js/ai-assistant.js?v=1.7.1-network-optin"></script>
+  <script src="js/ai-assistant.js?v=1.8.0"></script>
   <script src="js/clip-looper.js?v=1.7.1"></script>
   <script src="js/sound-library.js?v=1.7.1"></script>
-  <script src="js/app.js?v=1.7.1-network-optin"></script>
+  <script src="js/app.js?v=1.8.0"></script>
   <script src="js/workspace.js?v=1.8.0"></script>
 
   <!-- Service Worker para soporte offline PWA -->
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=1.8.0-workspace', {updateViaCache:'none'}).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=1.8.0-local-studio', {updateViaCache:'none'}).catch(err => {
           console.log('Service Worker omitido en este entorno:', err.message);
         });
       });

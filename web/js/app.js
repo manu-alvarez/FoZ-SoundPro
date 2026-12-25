@@ -1552,6 +1552,14 @@ document.addEventListener("DOMContentLoaded", () => {
     networkToggle.textContent = ai.connectionsEnabled ? "Desactivar conexiones" : "Activar conexiones para esta sesión";
     refreshBridgeStatus();
   });
+  if (window.FOZ_PRIVATE_STUDIO) {
+    if (networkToggle) {
+      networkToggle.setAttribute("aria-pressed", "true");
+      networkToggle.textContent = "Desactivar conexiones";
+    }
+    document.querySelectorAll(".ai-prov-add-form, .ai-prov-pull-form").forEach(el => el.hidden = true);
+    if (provList) provList.hidden = true;
+  }
   refreshBridgeStatus();
 
   btnGenerateAi.addEventListener("click", async () => {
@@ -1594,7 +1602,7 @@ document.addEventListener("DOMContentLoaded", () => {
         aiMiniGrid.appendChild(row);
       });
 
-      showToast("¡Nuevo patrón generado por el asistente!");
+      showToast(patternData.source.includes("Offline") ? "Patrón offline generado con reglas musicales." : "Patrón generado por IA local.");
     } catch (err) {
       showToast(`Error del asistente: ${err.message}`);
     } finally {

@@ -1,3 +1,5 @@
+> Investigación archivada. El propietario eligió IA local ligera; ninguna de estas rutas externas está integrada. Ver FOZ-PRIVATE-STUDIO.md.
+
 # FoZ SoundPro — opciones de generación musical (25/12/2026)
 
 No se ha instalado ningún modelo ni generado audio. Se consultaron únicamente metadatos de API públicos.

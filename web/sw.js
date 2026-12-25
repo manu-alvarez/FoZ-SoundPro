@@ -5,14 +5,15 @@
  * de la estación de producción musical sin conexión a Internet.
  */
 
-const CACHE_NAME = "foz-soundpro-v1.8.0-workspace";
+const CACHE_NAME = "foz-soundpro-v1.8.0-local-studio";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./css/style.css?v=1.7.1",
   "./css/workspace.css?v=1.8.0",
   "./js/workspace.js?v=1.8.0",
-  "./js/constants.js?v=1.7.1-network-optin",
+  "./js/local-studio.js?v=1.8.0",
+  "./js/constants.js?v=1.8.0",
   "./js/studio-mix.js?v=1.7.1",
   "./js/studio-mix-ui.js?v=1.7.1",
   "./js/studio-store.js?v=1.7.1",
@@ -34,10 +35,10 @@ const ASSETS_TO_CACHE = [
   "./js/pads.js?v=1.7.1",
   "./js/base-library.js?v=1.7.1",
   "./js/rec-studio.js?v=1.7.1",
-  "./js/ai-assistant.js?v=1.7.1-network-optin",
+  "./js/ai-assistant.js?v=1.8.0",
   "./js/clip-looper.js?v=1.7.1",
   "./js/sound-library.js?v=1.7.1",
-  "./js/app.js?v=1.7.1-network-optin",
+  "./js/app.js?v=1.8.0",
   "./manifest.json",
   "./icons/logo.svg",
   "./icons/icon-192.png",
@@ -83,7 +84,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   // Never cache AI/API calls, authenticated third-party requests or non-GET traffic.
   const url = new URL(event.request.url);
-  if (event.request.method!=="GET" || url.origin!==self.location.origin || !url.href.startsWith(self.registration.scope)) {
+  if (url.pathname.includes("/api/") || event.request.method!=="GET" || url.origin!==self.location.origin || !url.href.startsWith(self.registration.scope)) {
     return;
   }
 

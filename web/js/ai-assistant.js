@@ -21,9 +21,9 @@
 class FoZAIAssistant {
   constructor() {
     // Consentimiento volátil: cada apertura empieza sin conexiones.
-    this.connectionsEnabled = false;
+    this.connectionsEnabled = window.FOZ_PRIVATE_STUDIO === true;
     this.controllers = new Set();
-    this.settings = this._loadSettings();
+    this.settings = window.FOZ_PRIVATE_STUDIO ? this._defaultSettings() : this._loadSettings();
     this.providerStatuses = [];      // resultado del último checkConnection()
     this.activeProviderId = this.settings.activeProvider || null;
     this.lastGeneratedResult = null;
@@ -241,7 +241,7 @@ class FoZAIAssistant {
 
   async _probeBridge(provider) {
     try {
-      const resp = await this._fetchWithTimeout(`${provider.baseUrl}/api/status`, {}, 2500);
+      const resp = await this._fetchWithTimeout(`${provider.baseUrl}/api/status`, {}, window.FOZ_PRIVATE_STUDIO ? 5000 : 2500);
       if (resp.ok) {
         const data = await resp.json();
         const models = Array.isArray(data.localModels) ? data.localModels : [];
@@ -389,7 +389,7 @@ class FoZAIAssistant {
     const prov = this.getProvider(providerId);
     const pref = prov ? prov.model : "";
     if (pref && st.models.some((m) => m && m.name === pref)) return pref;
-    const preferredDefaults = ["llamusic/llamusic:latest", "qwen3.5:4b", "phi4-mini-reasoning:latest"];
+    const preferredDefaults = ["foz-local-auto", "lfm3:1.7b-qad-q4_0", "qwen3.5:2b"];
     for (const cand of preferredDefaults) {
       if (st.models.some((m) => m && m.name === cand)) return cand;
     }
@@ -669,6 +669,15 @@ class FoZAIAssistant {
         result.velocities.hihat_closed[i] = i % 4 === 0 ? 0.75 : 0.55;
       }
       result.tracks.hihat_open[14] = true;
+    } else if (["breakbeat", "jungle", "dnb"].includes(g)) {
+      result.suggestedBpm = g === "jungle" ? 165 : g === "dnb" ? 174 : 135;
+      result.swing = 0.1;
+      result.explanation = "Ritmo quebrado con caja en 2 y 4, bombo sincopado y variación de charles. Patrón de reglas offline editable.";
+      [0, 7, 10].forEach(i => result.tracks.kick[i] = true);
+      [4, 12, 15].forEach(i => result.tracks.snare[i] = true);
+      [0, 2, 4, 6, 8, 10, 12, 14].forEach(i => result.tracks.hihat_closed[i] = true);
+      result.tracks.hihat_open[14] = true;
+      result.velocities.snare[15] = 0.45;
     } else {
       result.suggestedBpm = 140;
       result.swing = 0.05;
