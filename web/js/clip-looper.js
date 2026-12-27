@@ -453,15 +453,21 @@ class FoZClipLooper {
   render() {
     const host = document.getElementById("looper-decks");
     if (!host) return;
+    const openDecks = new Set([...host.querySelectorAll("details[data-loop-options][open]")].map(d=>d.dataset.loopOptions));
     host.replaceChildren();
     for (let i=0;i<this.slots.length;i++) {
       const clip = this.slots[i];
       const row = document.createElement("fieldset");
-      row.className = "loop-deck";
+      row.className = "loop-deck" + (clip ? " occupied" : "");
       const head = document.createElement("legend");
       head.textContent = "Pista " + (i+1) + " · " + (clip?.name || "vacía");
       row.append(head,this.recordButton(i));
-      const add = (title,action) => {
+      const options = document.createElement("details");
+      options.dataset.loopOptions=String(i);
+      options.open=openDecks.has(String(i));
+      const summary=document.createElement("summary");summary.textContent=clip?"Mezclar y editar":"Más opciones";
+      const advanced=document.createElement("div");advanced.className="loop-advanced";options.append(summary,advanced);
+      const add = (title,action,parent=advanced) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-action";
@@ -471,7 +477,7 @@ class FoZClipLooper {
           try { await action(); } catch (e) { this.say(e.message || "No se pudo completar."); }
           finally { btn.disabled = false; }
         };
-        row.append(btn);
+        parent.append(btn);
       };
       const input = document.createElement("input");
       input.type="file"; input.accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac"; input.hidden=true;
@@ -482,7 +488,7 @@ class FoZClipLooper {
         finally { input.value=""; }
       };
       row.append(input);
-      add("Importar audio", () => input.click());
+      add("Importar audio", () => input.click(),row);
       add("Cargar break", async () => {
         const project=this.project;
         this.say("Preparando break…");
@@ -506,12 +512,12 @@ class FoZClipLooper {
         for (const n of [1,2,4,8]) bars.add(new Option(String(n),String(n)));
         bars.value=String(clip.bars);
         bars.onchange=async () => { clip.bars=Number(bars.value); this.halt(i); await this.persist(); };
-        barName.append(bars); row.append(barName);
+        barName.append(bars); advanced.append(barName);
         const gain=document.createElement("input"), gainName=document.createElement("label");
         gainName.textContent="Volumen ";
         gain.type="range";gain.min="0";gain.max="1";gain.step=".01";gain.value=String(clip.gain);
         gain.onchange=async () => { clip.gain=Number(gain.value); await this.persist(); };
-        gainName.append(gain); row.append(gainName);
+        gainName.append(gain); advanced.append(gainName);
         const fxLabel=document.createElement("label"), fxSelect=document.createElement("select");
         fxLabel.textContent="Color ";
         for (const [label,value] of [["Limpio","clean"],["Cálido","warm"],["Ligero","air"],["Cinta","tape"],["Pegada","punch"]]) {
@@ -519,10 +525,11 @@ class FoZClipLooper {
         }
         fxSelect.value=clip.fx || "clean";
         fxSelect.onchange=async () => { clip.fx=fxSelect.value; await this.persist(); };
-        fxLabel.append(fxSelect); row.append(fxLabel);
+        fxLabel.append(fxSelect); advanced.append(fxLabel);
         add(clip.muted?"Activar":"Silenciar",async () => { clip.muted=!clip.muted; if(clip.muted)this.halt(i); await this.persist(); });
         add("Quitar",async () => { this.halt(i); this.slots[i]=null; await this.persist(); });
       }
+      row.append(options);
       host.append(row);
     }
     this.updateRecordButtons();

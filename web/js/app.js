@@ -176,9 +176,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Compact view: all track operations live in one contextual inspector.
+  const inspector = document.getElementById("track-inspector");
+  const inspectorSelect = document.getElementById("track-inspector-select");
+  const inspectorHost = document.getElementById("track-inspector-controls");
+  const inspectorSummary = document.getElementById("track-inspector-summary");
+  const trackEditorControls = new Map();
+  let editedTrackIndex = 0;
+  function syncTrackInspector() {
+    const track = currentProject.tracks[editedTrackIndex];
+    if (!track) return;
+    inspectorSelect.value = String(editedTrackIndex);
+    inspectorSummary.textContent = track.name;
+    const entry = trackEditorControls.get(editedTrackIndex);
+    inspectorHost.replaceChildren(...(entry?.controls || []));
+    trackEditorControls.forEach((v, index) => {
+      v.edit.setAttribute("aria-pressed", String(index === editedTrackIndex));
+    });
+  }
+  inspectorSelect.addEventListener("change", () => {
+    editedTrackIndex = Number(inspectorSelect.value);
+    syncTrackInspector();
+  });
   function renderSequencerGrid() {
+    const activeId = document.activeElement?.id;
     sequencerGrid.innerHTML = "";
+    trackEditorControls.clear();
+    inspectorSelect.replaceChildren();
+    editedTrackIndex = Math.min(editedTrackIndex, Math.max(0,currentProject.tracks.length - 1));
     const totalSteps = currentProject.stepsCount || 16;
+    sequencerGrid.closest(".sequencer-scroll-wrap").style.setProperty("--steps-count", String(totalSteps));
 
     currentProject.tracks.forEach((track, trackIdx) => {
       const instColor = instrumentColorMap[track.id] || "#00f2fe";
@@ -198,7 +225,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const nameBtn = document.createElement("button");
       nameBtn.className = "track-name-btn";
-      nameBtn.textContent = track.name;
+      nameBtn.textContent = track.name.replace(/\s*\([^)]*\)$/, "") || track.name;
+      nameBtn.setAttribute("aria-label", `Escuchar ${track.name}`);
       const sampleName = sampler.getSampleName(track.id);
       nameBtn.title = sampleName
         ? `Muestra cargada: ${sampleName}. Clic para escuchar.`
@@ -212,7 +240,8 @@ document.addEventListener("DOMContentLoaded", () => {
       // Botón de muestra local (Sample Studio)
       const btnSample = document.createElement("button");
       btnSample.className = "btn-sample" + (sampleName ? " loaded" : "");
-      btnSample.textContent = sampleName ? "🎵" : "📂";
+      btnSample.textContent = sampleName ? "Sustituir muestra" : "Cargar muestra";
+      btnSample.setAttribute("aria-label", `Cargar muestra de ${track.name}`);
       btnSample.title = sampleName ? `Muestra: ${sampleName} (clic para sustituir)` : "Cargar muestra local para esta pista";
       btnSample.addEventListener("click", () => {
         pendingSampleTrackId = track.id;
@@ -224,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (sampler.samples.has(track.id)) {
         btnClearSample = document.createElement("button");
         btnClearSample.className = "btn-sample-clear";
-        btnClearSample.textContent = "✕";
+        btnClearSample.textContent = "Volver al kit";
         btnClearSample.title = "Quitar muestra personal y volver al kit";
         btnClearSample.addEventListener("click", () => {
           sampler.clearSample(track.id);
@@ -235,20 +264,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const btnMute = document.createElement("button");
       btnMute.className = "btn-mute" + (track.muted ? " active" : "");
-      btnMute.textContent = "M";
+      btnMute.textContent = "Mute";
+      btnMute.setAttribute("aria-pressed", String(!!track.muted));
       btnMute.title = "Silenciar pista (Mute)";
       btnMute.addEventListener("click", () => {
         seq.toggleTrackMute(trackIdx);
         btnMute.classList.toggle("active", track.muted);
+        btnMute.setAttribute("aria-pressed", String(!!track.muted));
+        row.classList.toggle("track-muted", !!track.muted);
       });
 
       const btnSolo = document.createElement("button");
       btnSolo.className = "btn-solo" + (track.solo ? " active" : "");
-      btnSolo.textContent = "S";
+      btnSolo.textContent = "Solo";
+      btnSolo.setAttribute("aria-pressed", String(!!track.solo));
       btnSolo.title = "Solo pista";
       btnSolo.addEventListener("click", () => {
         seq.toggleTrackSolo(trackIdx);
         btnSolo.classList.toggle("active", track.solo);
+        btnSolo.setAttribute("aria-pressed", String(!!track.solo));
+        row.classList.toggle("track-solo", !!track.solo);
       });
 
       const volSlider = document.createElement("input");
@@ -259,16 +294,40 @@ document.addEventListener("DOMContentLoaded", () => {
       volSlider.step = "0.05";
       volSlider.value = track.volume !== undefined ? track.volume : 0.85;
       volSlider.title = `Volumen de ${track.name}`;
+      volSlider.setAttribute("aria-label", `Volumen de ${track.name}`);
+      const volumeLabel = document.createElement("label");
+      volumeLabel.className = "inspector-volume";
+      const volumeValue = document.createElement("output");
+      volumeValue.textContent = `${Math.round(Number(volSlider.value)*100)}%`;
+      volumeLabel.append("Volumen ", volSlider, volumeValue);
       volSlider.addEventListener("input", (e) => {
         seq.setTrackVolume(trackIdx, parseFloat(e.target.value));
+        volumeValue.textContent = `${Math.round(Number(e.target.value)*100)}%`;
       });
 
       controls.appendChild(nameBtn);
-      controls.appendChild(btnSample);
-      if (btnClearSample) controls.appendChild(btnClearSample);
-      controls.appendChild(btnMute);
-      controls.appendChild(btnSolo);
-      controls.appendChild(volSlider);
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.id = `edit-track-${trackIdx}`;
+      edit.className = "track-edit";
+      edit.textContent = "⋯";
+      edit.title = `Editar ${track.name}`;
+      edit.setAttribute("aria-label", `Editar pista ${track.name}`);
+      edit.setAttribute("aria-controls", "track-inspector");
+      edit.addEventListener("click", () => {
+        editedTrackIndex = trackIdx;
+        inspector.open = true;
+        syncTrackInspector();
+        inspector.scrollIntoView({block:"nearest", inline:"nearest"});
+        inspectorSelect.focus({preventScroll:true});
+      });
+      controls.appendChild(edit);
+      row.classList.toggle("track-muted", !!track.muted);
+      row.classList.toggle("track-solo", !!track.solo);
+      const editorButtons = [btnMute,btnSolo,volumeLabel,btnSample];
+      if (btnClearSample) editorButtons.push(btnClearSample);
+      trackEditorControls.set(trackIdx,{edit,controls:editorButtons});
+      inspectorSelect.add(new Option(track.name,String(trackIdx)));
       row.appendChild(controls);
 
       // 2. Pasos (toggle; Shift+Click cicla la velocity del paso activo)
@@ -294,6 +353,8 @@ document.addEventListener("DOMContentLoaded", () => {
         stepBtn.setAttribute("data-track", trackIdx);
         stepBtn.setAttribute("data-step", s);
         stepBtn.title = `${track.name} — Paso ${s + 1}` + (isSoft ? " (suave)" : isHard ? "(forte)" : "");
+        stepBtn.setAttribute("aria-label",stepBtn.title);
+        stepBtn.setAttribute("aria-pressed",String(!!track.steps[s]));
 
         stepBtn.addEventListener("click", (ev) => {
           if (ev.shiftKey && track.steps[s]) {
@@ -317,6 +378,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (footerProjectName) {
       footerProjectName.textContent = `Proyecto: ${currentProject.name}`;
     }
+    document.getElementById("studio-current-project").textContent = currentProject.name;
+    syncTrackInspector();
+    if (activeId && activeId.startsWith("step-")) document.getElementById(activeId)?.focus({preventScroll:true});
+    window.dispatchEvent(new Event("foz-sequencer-layout"));
   }
 
   // =========================================================================
@@ -448,6 +513,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isPlaying) {
       btnPlayPause.classList.add("playing");
       btnPlayPause.querySelector(".transport-label").textContent = "PAUSE";
+      btnPlayPause.setAttribute("aria-label","Pausar");
       btnPlayPause.querySelector(".transport-icon").textContent = "⏸";
       // La base activa arranca con el transporte
       if (baseLib.getActive() && !baseLib.playing) {
@@ -456,6 +522,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       btnPlayPause.classList.remove("playing");
       btnPlayPause.querySelector(".transport-label").textContent = "PLAY";
+      btnPlayPause.setAttribute("aria-label","Reproducir");
       btnPlayPause.querySelector(".transport-icon").textContent = "▶";
       baseLib.stopLive();
     }

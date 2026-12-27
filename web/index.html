@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FoZ SoundPro — Beatmaker AI Studio v1.8.1</title>
+  <title>FoZ SoundPro — Beatmaker AI Studio v1.9.0</title>
   <meta name="description" content="Estación modular de producción musical digital asistida por IA para Rap, Hip Hop, Trap y música electrónica. Kit de 16 voces, Trackpad FX, grabación con beat y bases importadas.">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0a0b10">
@@ -31,7 +31,7 @@
   <meta name="twitter:image" content="https://manu-alvarez.github.io/FoZ-SoundPro/icons/icon-512.png">
 
   <link rel="stylesheet" href="css/style.css?v=1.7.1">
-  <link rel="stylesheet" href="css/workspace.css?v=1.8.0">
+  <link rel="stylesheet" href="css/workspace.css?v=1.9.0">
 </head>
 <body class="studio-app">
 
@@ -109,84 +109,55 @@
   <div class="studio-layout">
 
     <!-- Navegación lateral de módulos -->
-    <nav class="studio-sidebar" role="navigation" aria-label="Módulos del estudio">
+    <nav class="studio-sidebar" id="studio-menu" role="navigation" aria-label="Módulos del estudio">
 <div class="workspace-menu-heading"><span>Módulos del estudio</span><button type="button" class="workspace-close" aria-label="Cerrar menú">×</button></div>
 <ul class="nav-menu">
-<li class="nav-group-label" data-workspace-group="create">Creación</li>
-<li class="nav-item" data-workspace-group="create">
-          <button class="nav-button" aria-controls="tab-ai" data-tab="tab-ai" id="nav-btn-ai">
+        <li class="nav-group-label">Estudio</li>
+          <li class="nav-item"><button class="nav-button active" aria-current="page" aria-controls="tab-sequencer" data-tab="tab-sequencer" id="nav-btn-sequencer">
+            <span class="nav-icon">🥁</span>
+            <span class="nav-text">Beats</span>
+          </button></li>
+          <li class="nav-item"><button class="nav-button" aria-controls="tab-looper" data-tab="tab-looper" id="nav-btn-looper">
+            <span class="nav-icon" aria-hidden="true">🔁</span>
+            <span class="nav-text">Looper</span>
+          </button></li>
+          <li class="nav-item"><button class="nav-button" aria-controls="tab-mixer" data-tab="tab-mixer" id="nav-btn-mixer"><span class="nav-icon">🎚</span><span class="nav-text">Mezcla / EQ</span></button></li>
+          <li class="nav-item"><button class="nav-button" aria-controls="tab-ai" data-tab="tab-ai" id="nav-btn-ai">
             <span class="nav-icon">🤖</span>
             <span class="nav-text">Crear con IA</span>
             <span class="ai-status-dot offline" id="sidebar-ai-indicator" title="Estado de IA Local"></span>
-          </button>
-        </li>
-<li class="nav-item" data-workspace-group="create">
-          <button class="nav-button active" aria-current="page" aria-controls="tab-sequencer" data-tab="tab-sequencer" id="nav-btn-sequencer">
-            <span class="nav-icon">🥁</span>
-            <span class="nav-text">Secuenciador</span>
-          </button>
-        </li>
-<li class="nav-item" data-workspace-group="create">
-          <button class="nav-button" aria-controls="tab-bases" data-tab="tab-bases" id="nav-btn-bases">
-            <span class="nav-icon">💿</span>
-            <span class="nav-text">Bases</span>
-          </button>
-        </li>
-<li class="nav-item" data-workspace-group="create">
-          <button class="nav-button" aria-controls="tab-looper" data-tab="tab-looper" id="nav-btn-looper">
-            <span class="nav-icon" aria-hidden="true">🔁</span>
-            <span class="nav-text">Looper</span>
-          </button>
-        </li>
-<li class="nav-group-label" data-workspace-group="perform">Interpretación</li>
-<li class="nav-item" data-workspace-group="perform">
-          <button class="nav-button" aria-controls="tab-pads" data-tab="tab-pads" id="nav-btn-pads">
-            <span class="nav-icon">🎛️</span>
-            <span class="nav-text">Pads</span>
-          </button>
-        </li>
-<li class="nav-item" data-workspace-group="perform">
-          <button class="nav-button" aria-controls="tab-synth" data-tab="tab-synth" id="nav-btn-synth"><span class="nav-icon">♫</span><span class="nav-text">Synth Lab</span></button>
-        </li>
-<li class="nav-item" data-workspace-group="perform">
-          <button class="nav-button" aria-controls="tab-trackpad" data-tab="tab-trackpad" id="nav-btn-trackpad">
-            <span class="nav-icon">🕹️</span>
-            <span class="nav-text">Trackpad FX</span>
-          </button>
-        </li>
-<li class="nav-item" data-workspace-group="perform">
-          <button class="nav-button" aria-controls="tab-dj" data-tab="tab-dj" id="nav-btn-dj"><span class="nav-icon">◉</span><span class="nav-text">DJ Decks</span></button>
-        </li>
-<li class="nav-item" data-workspace-group="perform">
-          <button class="nav-button" aria-controls="tab-live" data-tab="tab-live" id="nav-btn-live"><span class="nav-icon">⏺</span><span class="nav-text">Directo / MIDI</span></button>
-        </li>
-<li class="nav-group-label" data-workspace-group="produce">Producción</li>
-<li class="nav-item" data-workspace-group="produce">
-          <button class="nav-button" aria-controls="tab-vocal" data-tab="tab-vocal" id="nav-btn-vocal">
-            <span class="nav-icon">🎙️</span>
-            <span class="nav-text">Grabación</span>
-          </button>
-        </li>
-<li class="nav-item" data-workspace-group="produce">
-          <button class="nav-button" aria-controls="tab-mixer" data-tab="tab-mixer" id="nav-btn-mixer"><span class="nav-icon">🎚</span><span class="nav-text">Mixer / EQ</span></button>
-        </li>
-<li class="nav-item" data-workspace-group="produce">
-          <button class="nav-button" aria-controls="tab-projects" data-tab="tab-projects" id="nav-btn-projects">
+          </button></li>
+          <li class="nav-item"><button class="nav-button" aria-controls="tab-projects" data-tab="tab-projects" id="nav-btn-projects">
             <span class="nav-icon">📁</span>
             <span class="nav-text">Proyectos</span>
-          </button>
-        </li>
-<li class="nav-group-label" data-workspace-group="system">Sistema</li>
-<li class="nav-item" data-workspace-group="system">
-          <button class="nav-button" aria-controls="tab-diagnostics" data-tab="tab-diagnostics" id="nav-btn-diagnostics">
+          </button></li>
+        <li class="nav-collection"><details><summary>Instrumentos<small>Pads · Synth · FX · DJ</small></summary><ul>          <li class="nav-item"><button class="nav-button" aria-controls="tab-pads" data-tab="tab-pads" id="nav-btn-pads">
+            <span class="nav-icon">🎛️</span>
+            <span class="nav-text">Pads</span>
+          </button></li>
+          <li class="nav-item"><button class="nav-button" aria-controls="tab-synth" data-tab="tab-synth" id="nav-btn-synth"><span class="nav-icon">♫</span><span class="nav-text">Sintetizador</span></button></li>
+          <li class="nav-item"><button class="nav-button" aria-controls="tab-trackpad" data-tab="tab-trackpad" id="nav-btn-trackpad">
+            <span class="nav-icon">🕹️</span>
+            <span class="nav-text">Efectos XY</span>
+          </button></li>
+          <li class="nav-item"><button class="nav-button" aria-controls="tab-dj" data-tab="tab-dj" id="nav-btn-dj"><span class="nav-icon">◉</span><span class="nav-text">DJ Decks</span></button></li>
+          <li class="nav-item"><button class="nav-button" aria-controls="tab-live" data-tab="tab-live" id="nav-btn-live"><span class="nav-icon">⏺</span><span class="nav-text">Directo / MIDI</span></button></li></ul></details></li>
+        <li class="nav-collection"><details><summary>Audio y grabación<small>Bases · tomas</small></summary><ul>          <li class="nav-item"><button class="nav-button" aria-controls="tab-bases" data-tab="tab-bases" id="nav-btn-bases">
+            <span class="nav-icon">💿</span>
+            <span class="nav-text">Bases y audio</span>
+          </button></li>
+          <li class="nav-item"><button class="nav-button" aria-controls="tab-vocal" data-tab="tab-vocal" id="nav-btn-vocal">
+            <span class="nav-icon">🎙️</span>
+            <span class="nav-text">Grabación</span>
+          </button></li></ul></details></li>
+        <li class="nav-collection"><details><summary>Configuración<small>Estado · proveedores</small></summary><ul>          <li class="nav-item"><button class="nav-button" aria-controls="tab-diagnostics" data-tab="tab-diagnostics" id="nav-btn-diagnostics">
             <span class="nav-icon">🔧</span>
-            <span class="nav-text">Diagnóstico</span>
-          </button>
-        </li>
-</ul>
+            <span class="nav-text">Diagnóstico e IA</span>
+          </button></li></ul></details></li>
+      </ul>
 
       <!-- Estado inferior de la barra lateral -->
-      <div class="sidebar-status-card">
+      <details class="sidebar-status-details"><summary>Estado del estudio</summary><div class="sidebar-status-card">
         <div class="status-row">
           <span class="status-label">Motor de Audio:</span>
           <span class="status-badge badge-green" id="badge-audio-status">Listo</span>
@@ -203,7 +174,7 @@
           <span class="status-label">Plataformas:</span>
           <span class="status-val">Win · mac · Linux</span>
         </div>
-      </div>
+      </div></details>
     </nav>
 
     <!-- Área de Trabajo Principal (Vistas tabuladas) -->
@@ -213,13 +184,21 @@
       <!-- TAB 1: SECUENCIADOR DE BATERÍA (BEATMAKER)                        -->
       <!-- ================================================================= -->
       <section id="tab-sequencer" class="studio-tab-panel active">
-        <div class="panel-header">
-          <div class="panel-title-area">
-            <h2 class="panel-title">Secuenciador de 16 voces</h2>
-            <p class="panel-description">Programa el ritmo por pasos, cambia la velocity con Shift+Clic y usa el 📂 de cada fila para cargar tu propia muestra local.</p>
+        <div class="panel-header compact-sequencer-heading">
+          <div class="panel-title-area"><span class="studio-kicker">01 / CREAR</span>
+            <h2 class="panel-title">Beats <span class="panel-counter">16 voces</span></h2>
+            <p class="panel-description">Toca un paso para marcarlo. Pulsa PLAY para escuchar.</p>
           </div>
-
-          <div class="recorded-kit-picker">
+          <div class="studio-project-label" id="studio-current-project" aria-live="polite"></div>
+        </div>
+        <div class="beat-toolbar">
+          <details class="studio-disclosure" id="beat-presets"><summary>Estilos y patrón</summary>
+            <div class="beat-disclosure-content"><p>Elige un estilo de partida o limpia el patrón actual.</p>
+              <div class="preset-quick-bar" id="preset-quick-bar"></div>
+            </div>
+          </details>
+          <details class="studio-disclosure" id="beat-sounds"><summary>Sonidos y muestras</summary>
+            <div class="beat-disclosure-content">          <div class="recorded-kit-picker">
             <label for="recorded-kit">Sonidos</label>
             <select id="recorded-kit">
               <option value="tr808">TR-808 · Analógico</option>
@@ -250,14 +229,28 @@
               <button type="button" class="btn-action" id="library-remove" hidden>Retirar de Mis sonidos</button>
             </div>
           </details>
-          <!-- Barra de Presets Rápidos (inyectada por JS: 8 kits v1.1) -->
-          <div class="preset-quick-bar" id="preset-quick-bar"></div>
-        </div>
 
+              <button id="btn-kit-import" class="btn-action" title="Importar kit propio (carpeta)">📂 Importar kit (carpeta)</button>
+            </div>
+          </details>
+          <details class="studio-disclosure" id="track-inspector"><summary>Editar pista <span id="track-inspector-summary" class="inspector-caption"></span></summary>
+            <div class="beat-disclosure-content track-inspector-content">
+              <label for="track-inspector-select">Pista</label>
+              <select id="track-inspector-select" class="form-select"></select>
+              <div id="track-inspector-controls" class="track-inspector-controls"></div>
+              <p id="track-inspector-help">Shift + clic cambia la intensidad de un paso activo.</p>
+            </div>
+          </details>
+        </div>
+        <div class="step-navigation" aria-label="Navegación por pasos" hidden>
+          <button type="button" id="steps-prev" aria-label="Retroceder cuatro pasos">‹</button>
+          <output id="steps-range">Pasos 1–8</output>
+          <button type="button" id="steps-next" aria-label="Avanzar cuatro pasos">›</button>
+        </div>
         <!-- Indicador Superior de Pasos / Regla de Tiempo -->
         <div class="sequencer-scroll-wrap">
           <div class="sequencer-timeline-header">
-            <div class="track-header-spacer">Instrumento / Controles</div>
+            <div class="track-header-spacer">Pista · editar</div>
             <div class="steps-timeline" id="steps-timeline">
               <!-- Marcadores generados dinámicamente por JS (1.1, 1.2, 1.3, 1.4, 2.1...) -->
             </div>
@@ -271,7 +264,7 @@
 
         <!-- Barra inferior de acciones del secuenciador -->
         <details class="pro-rack" id="wav-layers">
-          <summary>Capas y efectos del WAV</summary>
+          <summary>Exportar con opciones avanzadas</summary>
           <div class="pro-control-grid">
             <label><input id="wav-beat" type="checkbox" checked> Beat / patrón de pads</label>
             <label><input id="wav-loop" type="checkbox" checked> Looper</label>
@@ -281,7 +274,6 @@
             <label><input id="wav-master" type="checkbox" checked> Mixer y mastering</label>
           </div>
           <small>Los platos y las interpretaciones en directo se guardan desde Mixtape Recorder.</small>
-        </details>
         <div class="sequencer-footer-bar">
           <div class="footer-info">
             <span id="footer-project-name">Proyecto: Boom Bap Clásico</span>
@@ -295,10 +287,10 @@
             <button id="btn-export-midi-dialog" class="btn-action btn-accent-pink">Exportar Archivo MIDI</button>
           </div>
         </div>
+        </details>
 
         <input type="file" id="input-sample-file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.flac" style="display: none;">
         <input type="file" id="input-sample-folder" webkitdirectory directory multiple accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.flac" style="display: none;">
-        <button id="btn-kit-import" class="btn-action" title="Importar kit propio (carpeta)">📂 Kit (carpeta)</button>
       </section>
 
       <!-- ================================================================= -->
@@ -626,17 +618,17 @@
         <div class="panel-header">
           <div class="panel-title-area">
             <h2 class="panel-title">Looper · 12 pistas</h2>
-            <p class="panel-description">Toca Grabar en una pista y vuelve a tocar para cerrar el loop. También puedes mantener pulsado y soltar. El primer uso pide permiso de micrófono. Puedes conservar, volver a grabar o quitar cada toma; el micrófono no se monitoriza por los altavoces. Los clips se guardan aquí por proyecto y salen en el WAV, pero no se adjuntan al archivo .foz.</p>
+            <p class="panel-description">Graba en una pista, pulsa otra vez y el loop se reproduce.</p>
           </div>
         </div>
-        <div class="recorded-kit-picker">
+        <details class="studio-disclosure looper-library-drawer"><summary>Biblioteca de loops</summary><div class="beat-disclosure-content"><div class="recorded-kit-picker">
           <label for="looper-library">Biblioteca de loops</label>
           <select id="looper-library"></select>
           <button type="button" class="btn-action" id="looper-listen">▶ Escuchar loop</button>
           <button type="button" class="btn-action" id="looper-preview-stop">■ Parar escucha</button>
           <button type="button" class="btn-action" id="looper-add-first">+ Añadir a pista libre</button>
-          <small id="looper-status" role="status">Graba en una pista o carga un break de fábrica.</small>
-        </div>
+        </div><p>También puedes mantener pulsado y soltar. La primera vez pide permiso de micrófono; no se monitoriza por los altavoces. Los clips se guardan por proyecto y salen en el WAV, no en el archivo .foz.</p></div></details>
+        <small id="looper-status" class="looper-status" role="status">Graba en una pista o carga un break de fábrica.</small>
         <div id="looper-decks" class="looper-decks"></div>
         <details id="loop-slicer" class="sound-drawer" hidden>
           <summary>Cortador de breaks</summary>
@@ -700,12 +692,12 @@
             </div>
 
             <!-- Sugerencias Rápidas de Prompt -->
-            <div class="prompt-chips-container">
+            <details class="studio-disclosure ai-template-drawer"><summary>Ideas de prompts</summary><div class="prompt-chips-container">
               <span class="chips-label">Plantillas:</span>
               <button class="btn-prompt-chip" data-prompt="Patrón de Boom Bap con bombo espaciado y swing pesado">Boom Bap Pesado</button>
               <button class="btn-prompt-chip" data-prompt="Ritmo de Trap con redobles continuos de hi-hat en semicorcheas y bajo 808 largo">Trap Banger</button>
               <button class="btn-prompt-chip" data-prompt="Drill con caja desplazada al compás 3 y hi-hats sincopados">Drill Neoyorquino</button>
-            </div>
+            </div></details>
 
             <div class="ai-actions-bar">
               <button id="btn-generate-ai" class="btn-primary btn-large">
@@ -947,10 +939,11 @@
 
   <div class="workspace-backdrop" id="workspace-backdrop" hidden></div>
   <nav class="mobile-workspace-nav" aria-label="Navegación rápida">
-    <button type="button" data-mobile-target="tab-ai"><span aria-hidden="true">✦</span>Crear</button>
     <button type="button" data-mobile-target="tab-sequencer" aria-current="page"><span aria-hidden="true">▦</span>Beats</button>
-    <button type="button" data-mobile-menu="studio" aria-expanded="false"><span aria-hidden="true">☷</span>Estudio</button>
-    <button type="button" data-mobile-menu="all" aria-expanded="false"><span aria-hidden="true">•••</span>Más</button>
+    <button type="button" data-mobile-target="tab-looper"><span aria-hidden="true">↻</span>Looper</button>
+    <button type="button" data-mobile-target="tab-mixer"><span aria-hidden="true">≋</span>Mezcla</button>
+    <button type="button" data-mobile-target="tab-ai"><span aria-hidden="true">✦</span>IA</button>
+    <button type="button" data-mobile-menu="all" aria-expanded="false" aria-controls="studio-menu"><span aria-hidden="true">•••</span>Más</button>
   </nav>
 
   <!-- Modal / Notificación flotante de confirmación -->
@@ -958,9 +951,9 @@
 
   <!-- Scripts del núcleo (el ORDEN importa: constantes → motor → módulos → app) -->
   <script src="js/local-studio.js?v=1.8.0-public"></script>
-  <script src="js/constants.js?v=1.8.1-personal"></script>
+  <script src="js/constants.js?v=1.9.0"></script>
   <script src="js/studio-mix.js?v=1.7.1"></script>
-  <script src="js/studio-mix-ui.js?v=1.7.1"></script>
+  <script src="js/studio-mix-ui.js?v=1.9.0"></script>
   <script src="js/studio-store.js?v=1.7.1"></script>
   <script src="js/studio-dj.js?v=1.7.1"></script>
   <script src="js/studio-synth.js?v=1.7.1"></script>
@@ -976,16 +969,16 @@
   <script src="js/base-library.js?v=1.7.1"></script>
   <script src="js/rec-studio.js?v=1.7.1"></script>
   <script src="js/ai-assistant.js?v=1.8.1-personal"></script>
-  <script src="js/clip-looper.js?v=1.7.1"></script>
+  <script src="js/clip-looper.js?v=1.9.0"></script>
   <script src="js/sound-library.js?v=1.7.1"></script>
-  <script src="js/app.js?v=1.8.1-personal"></script>
-  <script src="js/workspace.js?v=1.8.0"></script>
+  <script src="js/app.js?v=1.9.0"></script>
+  <script src="js/workspace.js?v=1.9.0"></script>
 
   <!-- Service Worker para soporte offline PWA -->
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=1.8.1-personal', {updateViaCache:'none'}).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=1.9.0', {updateViaCache:'none'}).catch(err => {
           console.log('Service Worker omitido en este entorno:', err.message);
         });
       });

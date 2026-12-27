@@ -37,7 +37,9 @@
     }
     render(){
       const p=this.panel,m=this.state.master,Mix=window.FoZMix;
-      p.replaceChildren(header("Mixer / EQ","Controla cada fuente y el carácter de la mezcla sin salir del proyecto."));
+      const eqOpen=p.querySelector("#mix-master-eq")?.open || false;
+      const masteringOpen=p.querySelector("#mix-mastering")?.open || false;
+      p.replaceChildren(header("Mezcla / EQ","Ajusta niveles y silencia canales; abre los ajustes cuando los necesites."));
       const strips=make("div","","pro-strips");this.meters={};
       const landing=["sequencer","pads","looper","bases","vocal","deckA","deckB","synth"];
       for(const id of landing){
@@ -54,9 +56,9 @@
         strip.append(levels);
         const toggles=make("div","","pro-toggle-row");
         this.toggle(toggles,"Mute",c.mute,v=>c.mute=v);this.toggle(toggles,"Solo",c.solo,v=>c.solo=v);strip.append(toggles);
-        this.range(strip,"Trim",-18,12,.5,c.trim,v=>c.trim=v);
-        this.range(strip,"Pan",-1,1,.05,c.pan,v=>c.pan=v,n=>n===0?"C":(n<0?"L ":"R ")+Math.round(Math.abs(n)*100));
-        const extra=make("details");extra.append(make("summary","EQ y envíos"));
+        const extra=make("details");extra.append(make("summary","Ajustes · EQ y envíos"));
+        this.range(extra,"Trim",-18,12,.5,c.trim,v=>c.trim=v);
+        this.range(extra,"Pan",-1,1,.05,c.pan,v=>c.pan=v,n=>n===0?"C":(n<0?"L ":"R ")+Math.round(Math.abs(n)*100));
         const eq=make("div","","pro-strip-eq");
         ["Graves","Medios","Agudos"].forEach((n,i)=>{
           const line=make("div","","pro-inline");
@@ -68,8 +70,8 @@
         strip.append(extra);strips.append(strip);
       }
       p.append(strips);
-      const eq=make("section","","pro-rack");
-      eq.append(make("h3","Ecualizador maestro"),make("p","Arrastra una banda para ajustar frecuencia y ganancia. Pulsa PLAY o toca un pad para ver la señal."));
+      const eq=make("details","","pro-rack studio-disclosure");eq.id="mix-master-eq";eq.open=eqOpen;
+      eq.append(make("summary","Ecualizador maestro"),make("p","Arrastra una banda para ajustar frecuencia y ganancia. Pulsa PLAY o toca un pad para ver la señal."));
       this.canvas=make("canvas","","pro-spectrum");this.canvas.setAttribute("aria-label","Espectro y curva del EQ maestro");
       this.canvas.addEventListener("pointerdown",e=>{
         if(this.state.master.mode==="graphic")return;
@@ -131,8 +133,8 @@
         this.range(card,"Ganancia",-15,15,.5,b.g,v=>b.g=v,n=>n.toFixed(1)+" dB");
         this.range(card,"Q",.2,12,.1,b.q,v=>b.q=v);bands.append(card);
       });eq.append(bands);p.append(eq);
-      const master=make("section","","pro-rack"), knobs=make("div","","pro-control-grid");
-      master.append(make("h3","Mastering"),make("p","Protección de pico siempre activa · techo −0,3 dBFS (pico de muestra)."));
+      const master=make("details","","pro-rack studio-disclosure"), knobs=make("div","","pro-control-grid");master.id="mix-mastering";master.open=masteringOpen;
+      master.append(make("summary","Mastering y medición"),make("p","Protección de pico siempre activa · techo −0,3 dBFS (pico de muestra)."));
       this.toggle(knobs,"Compresor 3 bandas",m.compress,v=>m.compress=v);
       this.toggle(knobs,"Graves mono · 120 Hz",m.monoBass,v=>m.monoBass=v);
       this.range(knobs,"Tape",0,1,.02,m.drive,v=>m.drive=v);

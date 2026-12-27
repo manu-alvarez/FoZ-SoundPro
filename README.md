@@ -35,6 +35,12 @@ bash start_linux.sh
 
 ---
 
+## Estudio compacto v1.9.0
+
+- **Beats**, **Looper**, **Mezcla** e **IA** son los cuatro accesos principales en escritorio y móvil. Proyectos y las herramientas especializadas se encuentran en los menús Instrumentos, Audio y grabación, Configuración; en móvil, pulsa **Más**.
+- En Beats, **Estilos y patrón**, **Sonidos y muestras** y **Editar pista** despliegan únicamente lo necesario. El botón ⋯ de cada fila abre su inspector: mute, solo, volumen y muestra. El nombre sigue permitiendo escuchar la pista. Los nombres quedan visibles al desplazar los pasos; flechas de cuatro pasos en móvil y patrones largos.
+- Looper mantiene grabar/importar a mano y agrupa opciones de edición por pista. La mezcla muestra niveles y mute/solo primero; EQ, envíos, trim/pan y mastering siguen accesibles en desplegables. Los motores, formatos de proyectos y exportación no cambian.
+
 ## Biblioteca de grabaciones
 
 El selector **Sonidos** del secuenciador ofrece **TR-808 · Analógico** (11 golpes grabados) y **Dusty · Percusión acústica** (10). Se carga solo el kit seleccionado al activar el audio. El navegador recuerda el kit seleccionado; las muestras personales importadas o asignadas desde la biblioteca se guardan por proyecto en IndexedDB y tienen prioridad sobre el kit. Las voces sin grabación mantienen la síntesis original. Selecciona **FoZ Classic · Síntesis** si quieres volver a las 16 voces originales.
