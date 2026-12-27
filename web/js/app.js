@@ -1562,6 +1562,29 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   refreshBridgeStatus();
 
+  // La IA pública conserva su ruta. La opción de propietario solo aparece
+  // si hay una sesión común en el mismo origen, y nunca se selecciona sola.
+  const personalControls = document.getElementById("ai-personal-controls");
+  const personalMode = document.getElementById("ai-personal-mode");
+  const personalStatus = document.getElementById("ai-personal-status");
+  const personalSetup = document.getElementById("ai-personal-setup");
+  const syncPersonalPicker = () => {
+    const available = Boolean(ai.getPersonalSession());
+    if (personalSetup) personalSetup.hidden = location.origin !== "https://manuelalvarez.dev";
+    if (!personalControls || !personalMode || !personalStatus) return;
+    const selected = personalMode.value === "personal";
+    // Si la sesión desaparece mientras está elegida, conservar esa elección
+    // con un aviso para no cambiar a la IA pública de manera silenciosa.
+    personalControls.hidden = !available && !selected;
+    personalStatus.textContent = selected
+      ? (available ? "Usará tu cuota personal Free, tras comprobar la sesión. Sin sustitución automática por otro proveedor." : "Sesión no disponible. Actívala de nuevo o selecciona IA estándar.")
+      : "La IA estándar de FoZ no consume tu cuota personal.";
+  };
+  if (personalMode) personalMode.addEventListener("change", syncPersonalPicker);
+  window.addEventListener("storage", event => { if (!event.key || event.key === "msb.personal.ai.session.v1") syncPersonalPicker(); });
+  window.addEventListener("focus", syncPersonalPicker);
+  syncPersonalPicker();
+
   btnGenerateAi.addEventListener("click", async () => {
     const prompt = aiPromptInput.value.trim() || "Beat con bombo potente y caja con pegada";
     const genre = aiGenreSelect.value;
@@ -1572,7 +1595,7 @@ document.addEventListener("DOMContentLoaded", () => {
     btnGenerateAi.disabled = true;
 
     try {
-      const patternData = await ai.generatePattern(prompt, genre, currentBpm);
+      const patternData = await ai.generatePattern(prompt, genre, currentBpm, personalMode?.value === "personal" ? "personal" : "standard");
       if (!patternData.suggestedBpm) patternData.suggestedBpm = currentBpm;
 
       aiEmptyState.style.display = "none";
@@ -1602,7 +1625,7 @@ document.addEventListener("DOMContentLoaded", () => {
         aiMiniGrid.appendChild(row);
       });
 
-      showToast(patternData.source.includes("Offline") ? "Patrón offline generado con reglas musicales." : "Patrón generado por IA local.");
+      showToast(patternData.providerId === "deepseek-personal" ? "Patrón generado con DeepSeek 1214 personal." : patternData.source.includes("Offline") ? "Patrón offline generado con reglas musicales." : "Patrón generado por IA local.");
     } catch (err) {
       showToast(`Error del asistente: ${err.message}`);
     } finally {

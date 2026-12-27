@@ -398,10 +398,82 @@ class FoZAIAssistant {
   }
 
   // ===========================================================================
+  // IA PERSONAL (sesión común del propietario, nunca una clave de proveedor)
+  // ===========================================================================
+
+  getPersonalSession() {
+    if (location.origin !== "https://manuelalvarez.dev") return null;
+    try {
+      const session = localStorage.getItem("msb.personal.ai.session.v1");
+      return typeof session === "string" && session.trim() ? session.trim() : null;
+    } catch { return null; }
+  }
+
+  _personalHttpError(status) {
+    if (status === 401 || status === 403) return "Sesión personal no válida. Vuelve a activar IA personal en la configuración común.";
+    if (status === 429) return "Cuota gratuita de DeepSeek agotada o servicio ocupado. No se ha usado otro proveedor.";
+    return `IA personal no disponible (HTTP ${status}). No se ha usado otro proveedor.`;
+  }
+
+  async _generateWithPersonal(promptText, genre, bpm) {
+    const session = this.getPersonalSession();
+    if (!session) throw new Error("Activa primero tu sesión de IA personal en este navegador.");
+    if (!this.connectionsEnabled) throw new Error("Activa las conexiones de IA para usar DeepSeek personal.");
+    const base = "https://personal-ai-gateway.manuelalvarezdianez.workers.dev/v1";
+    const model = "deepseek/deepseek-v4.1-flash-1214";
+    const request = { headers: { Authorization: `Bearer ${session}` }, cache: "no-store", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer" };
+    let catalog;
+    try {
+      catalog = await this._fetchWithTimeout(`${base}/models`, request, 10000);
+    } catch { throw new Error("No se pudo validar la sesión personal. No se ha usado otro proveedor."); }
+    if (!catalog.ok) throw new Error(this._personalHttpError(catalog.status));
+    const models = await catalog.json().catch(() => null);
+    if (!Array.isArray(models?.data) || !models.data.some(item => item?.id === model)) {
+      throw new Error("DeepSeek 1214 no está disponible en el catálogo personal. No se ha usado otro proveedor.");
+    }
+    // Si la sesión o las conexiones se desactivaron mientras comprobábamos el catálogo, no enviar el prompt.
+    if (!this.connectionsEnabled || this.getPersonalSession() !== session) throw new Error("La sesión de IA personal ha cambiado. Vuelve a activarla.");
+    let response;
+    try {
+      response = await this._fetchWithTimeout(`${base}/chat/completions`, {
+        ...request, method: "POST",
+        headers: { ...request.headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model, stream: false, max_tokens: 4096, temperature: 0.3,
+          messages: [
+            { role: "system", content: this._systemInstruction() + "\nCrea ritmos originales; no repliques melodías, hooks ni fragmentos reconocibles de obras existentes." },
+            { role: "user", content: this._userQuery(promptText, genre, bpm) },
+          ],
+        }),
+      }, 120000);
+    } catch { throw new Error("No se completó la conexión de IA personal. No se ha usado otro proveedor."); }
+    if (!response.ok) throw new Error(this._personalHttpError(response.status));
+    const data = await response.json().catch(() => null);
+    const choice = data?.choices?.[0];
+    if (choice?.finish_reason && choice.finish_reason !== "stop") throw new Error("DeepSeek devolvió una respuesta incompleta. No se ha aplicado un patrón.");
+    if (typeof choice?.message?.content !== "string") throw new Error("DeepSeek no devolvió un patrón JSON.");
+    let parsed;
+    try { parsed = JSON.parse(this._cleanJsonText(choice.message.content)); }
+    catch { throw new Error("DeepSeek no devolvió un patrón JSON válido."); }
+    // El normalizador original acepta voces omitidas. Rechazar objetos vacíos o
+    // pistas inválidas antes de que puedan convertirse silenciosamente en ceros.
+    const raw = parsed?.tracks ?? parsed;
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Patrón de DeepSeek sin pistas válidas.");
+    const voices = window.FoZConstants.AI_VOICE_IDS.filter(voice => Object.prototype.hasOwnProperty.call(raw,voice));
+    if (!voices.length || voices.some(voice => !Array.isArray(raw[voice]) || raw[voice].length < 4 || raw[voice].length > 64 || raw[voice].some(step => step !== 0 && step !== 1 && typeof step !== "boolean"))) {
+      throw new Error("Patrón de DeepSeek con pasos inválidos. No se ha aplicado.");
+    }
+    return this._normalizePattern(parsed, "DeepSeek 1214 · IA personal Free", genre, bpm, "deepseek-personal");
+  }
+
+  // ===========================================================================
   // GENERACIÓN DE PATRONES
   // ===========================================================================
 
-  async generatePattern(promptText, genre = "trap", currentBpm = 140) {
+  async generatePattern(promptText, genre = "trap", currentBpm = 140, mode = "standard") {
+    // Elección explícita: la ruta personal nunca rota al puente público,
+    // a un proveedor de pago o a otra nube si falla.
+    if (mode === "personal") return this._generateWithPersonal(promptText, genre, currentBpm);
     const status = await this.checkConnection();
 
     if (status.connected) {

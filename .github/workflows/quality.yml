@@ -20,6 +20,8 @@ jobs:
           python-version: '3.12'
       - name: Verify MIDI control edges and session lifecycle
         run: node tests/test_midi_controls.cjs
+      - name: Verify the optional personal AI route with synthetic responses
+        run: node --test tests/test_personal_ai.cjs
       - name: Run six independent acceptance checks
         run: bash scripts/diagnostics/run-checks.sh
       - name: Verify portable archive payload

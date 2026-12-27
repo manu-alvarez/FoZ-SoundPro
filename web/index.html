@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FoZ SoundPro — Beatmaker AI Studio v1.8.0</title>
+  <title>FoZ SoundPro — Beatmaker AI Studio v1.8.1</title>
   <meta name="description" content="Estación modular de producción musical digital asistida por IA para Rap, Hip Hop, Trap y música electrónica. Kit de 16 voces, Trackpad FX, grabación con beat y bases importadas.">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0a0b10">
@@ -688,6 +688,17 @@
               <textarea id="ai-prompt-input" class="form-textarea" rows="4" maxlength="600" placeholder="Ejemplo: Genera un beat de trap oscuro con bombo agresivo en síncopa, palmas en el pulso 3 y rolls rápidos de hi-hat..."></textarea>
             </div>
 
+            <div id="ai-personal-controls" hidden>
+              <div class="form-group">
+                <label for="ai-personal-mode">Motor de IA:</label>
+                <select id="ai-personal-mode" class="form-select" aria-describedby="ai-personal-status">
+                  <option value="standard">IA estándar de FoZ</option>
+                  <option value="personal">DeepSeek 1214 · personal Free</option>
+                </select>
+                <p id="ai-personal-status" class="diag-note" role="status">La IA estándar de FoZ no consume tu cuota personal.</p>
+              </div>
+            </div>
+
             <!-- Sugerencias Rápidas de Prompt -->
             <div class="prompt-chips-container">
               <span class="chips-label">Plantillas:</span>
@@ -862,6 +873,7 @@
             <div class="diag-actions">
               <button type="button" class="btn-secondary" id="btn-ai-network-toggle" aria-pressed="false">Activar conexiones para esta sesión</button>
               <p class="diag-note">FoZ usa el servicio de IA de patrones, sin claves personales. Solo envía la descripción musical al pulsar Generar Patrón. Puedes desactivar la conexión y seguir creando offline.</p>
+              <div id="ai-personal-setup" hidden><a class="btn-secondary" href="https://manuelalvarez.dev/MSB/apps/personal-ai/">Configurar mi IA personal</a></div>
             </div>
             <div id="ai-provider-list" class="ai-provider-list"></div>
 
@@ -946,7 +958,7 @@
 
   <!-- Scripts del núcleo (el ORDEN importa: constantes → motor → módulos → app) -->
   <script src="js/local-studio.js?v=1.8.0-public"></script>
-  <script src="js/constants.js?v=1.8.0-public"></script>
+  <script src="js/constants.js?v=1.8.1-personal"></script>
   <script src="js/studio-mix.js?v=1.7.1"></script>
   <script src="js/studio-mix-ui.js?v=1.7.1"></script>
   <script src="js/studio-store.js?v=1.7.1"></script>
@@ -963,17 +975,17 @@
   <script src="js/pads.js?v=1.7.1"></script>
   <script src="js/base-library.js?v=1.7.1"></script>
   <script src="js/rec-studio.js?v=1.7.1"></script>
-  <script src="js/ai-assistant.js?v=1.8.0-public"></script>
+  <script src="js/ai-assistant.js?v=1.8.1-personal"></script>
   <script src="js/clip-looper.js?v=1.7.1"></script>
   <script src="js/sound-library.js?v=1.7.1"></script>
-  <script src="js/app.js?v=1.8.0-public"></script>
+  <script src="js/app.js?v=1.8.1-personal"></script>
   <script src="js/workspace.js?v=1.8.0"></script>
 
   <!-- Service Worker para soporte offline PWA -->
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=1.8.0-public', {updateViaCache:'none'}).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=1.8.1-personal', {updateViaCache:'none'}).catch(err => {
           console.log('Service Worker omitido en este entorno:', err.message);
         });
       });
