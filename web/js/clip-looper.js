@@ -5,6 +5,7 @@ class FoZClipLooper {
     this.generation = 0;
     this.slots = Array(12).fill(null);
     this.voices = new Map();
+    this.stoppedSlots = new Set(); // Session transport, separate from persisted mute.
     this.recordings = new Map();
     this.libraryAudio = new Map();
     this.previewPlayer = null;
@@ -41,6 +42,7 @@ class FoZClipLooper {
     this.cancelCapture();
     this.stop();
     this.project = project;
+    this.stoppedSlots.clear();
     const cutter=document.getElementById("loop-slicer");
     if(cutter) cutter.hidden=true;
     this.slots = Array(12).fill(null);
@@ -74,6 +76,7 @@ class FoZClipLooper {
     if (this.project !== project) throw new Error("Cambió el proyecto; no se guardó el clip.");
     const prev = this.slots[index];
     this.halt(index);
+    this.stoppedSlots.delete(index);
     this.slots[index] = {buffer, file, name, bars: bars || prev?.bars || 2, gain:prev?.gain ?? .62, muted:false, fx:prev?.fx || "clean"};
     await this.persist(project);
   }
@@ -302,18 +305,66 @@ class FoZClipLooper {
     URL.revokeObjectURL(this.previewPlayer.url);
     this.previewPlayer = null;
   }
+  isEnabled(index) { return Boolean(this.slots[index] && !this.slots[index].muted && !this.stoppedSlots.has(index)); }
+  deckState(index) {
+    const clip=this.slots[index];
+    if(!clip)return {key:"empty",label:"Pista libre"};
+    if(this.stoppedSlots.has(index))return {key:"stopped",label:clip.muted?"Detenido · mute":"Detenido"};
+    if(clip.muted)return {key:"muted",label:"Silenciado"};
+    if(!window.fozSequencer?.isPlaying)return {key:"ready",label:"Listo"};
+    return this.voices.get(index)?.size ? {key:"playing",label:"Sonando"} : {key:"queued",label:"En cola"};
+  }
+  updateDeckStates() {
+    for (const row of document.querySelectorAll("[data-loop-deck]")) {
+      const index=Number(row.dataset.loopDeck), clip=this.slots[index], state=this.deckState(index);
+      row.dataset.loopState=state.key;
+      const status=row.querySelector(".loop-deck-state");
+      if(status && status.textContent!==state.label) status.textContent=state.label;
+      if(!clip)continue;
+      const play=row.querySelector("[data-loop-play]"), stop=row.querySelector("[data-loop-stop]"), mute=row.querySelector("[data-loop-mute]");
+      const running=Boolean(window.fozSequencer?.isPlaying);
+      if(play)play.disabled=running && !this.stoppedSlots.has(index);
+      if(stop)stop.disabled=this.stoppedSlots.has(index);
+      if(mute){mute.setAttribute("aria-pressed",String(clip.muted));mute.textContent=clip.muted?"Unmute":"Mute";}
+    }
+  }
+  async playSlot(index) {
+    if(!this.slots[index])return;
+    if(window.fozAudioEngine.panicOn) throw new Error("Reactiva el audio antes de reproducir.");
+    const seq=window.fozSequencer;
+    if(!seq) throw new Error("Transporte no disponible.");
+    this.stoppedSlots.delete(index);
+    this.slots[index].barOffset=this.bar;
+    this.updateDeckStates();
+    if(!seq.isPlaying)await seq.start();
+    this.updateDeckStates();
+  }
+  stopSlot(index) {
+    if(!this.slots[index])return;
+    this.stoppedSlots.add(index);
+    this.halt(index);
+    this.updateDeckStates();
+  }
+  async muteSlot(index) {
+    const clip=this.slots[index];if(!clip)return;
+    clip.muted=!clip.muted;
+    if(clip.muted)this.halt(index);
+    else clip.barOffset=this.bar;
+    await this.persist();
+  }
   scheduleBar(at, bpm, audio) {
     const bar = this.bar++;
     this.slots.forEach((clip,i) => {
-      if (clip && (bar - (clip.barOffset || 0)) % clip.bars === 0) {
+      if (this.isEnabled(i) && (bar - (clip.barOffset || 0)) % clip.bars === 0) {
         const source = this.makeVoice(audio.ctx,audio.channel("looper"),clip,at,bpm);
         if (!source) return;
         const active = this.voices.get(i) || new Set();
         active.add(source);
         this.voices.set(i,active);
-        source.addEventListener("ended",() => active.delete(source),{once:true});
+        source.addEventListener("ended",() => {active.delete(source);this.updateDeckStates();},{once:true});
       }
     });
+    this.updateDeckStates();
   }
   halt(i) {
     const playing = this.voices.get(i);
@@ -323,10 +374,10 @@ class FoZClipLooper {
     }
     this.voices.delete(i);
   }
-  stop() { this.voices.forEach((_,i) => this.halt(i)); this.stopPreview(); this.bar = 0; this.slots.forEach(clip=>{if(clip)delete clip.barOffset;}); }
+  stop() { this.voices.forEach((_,i) => this.halt(i)); this.stopPreview(); this.bar = 0; this.slots.forEach(clip=>{if(clip)delete clip.barOffset;}); this.updateDeckStates(); }
   renderOffline(ctx, destination, duration, bpm) {
-    this.slots.forEach(clip => {
-      if (!clip?.buffer || clip.muted) return;
+    this.slots.forEach((clip,index) => {
+      if (!this.isEnabled(index) || !clip?.buffer) return;
       for (let t=0; t<duration; t += clip.bars * 240 / bpm) this.makeVoice(ctx,destination,clip,t,bpm,duration);
     });
   }
@@ -459,13 +510,33 @@ class FoZClipLooper {
       const clip = this.slots[i];
       const row = document.createElement("fieldset");
       row.className = "loop-deck" + (clip ? " occupied" : "");
+      row.dataset.loopDeck=String(i);
       const head = document.createElement("legend");
-      head.textContent = "Pista " + (i+1) + " · " + (clip?.name || "vacía");
-      row.append(head,this.recordButton(i));
+      head.textContent = "Pista " + String(i+1).padStart(2,"0");
+      const identity=document.createElement("div");identity.className="loop-identity";
+      const name=document.createElement("strong");name.className="loop-name";name.textContent=clip?.name || "Sin clip";name.title=name.textContent;
+      const status=document.createElement("span");status.className="loop-deck-state";
+      identity.append(name,status);row.append(head,identity);
+      if(clip){
+        const transport=document.createElement("div");transport.className="loop-transport";transport.setAttribute("role","group");transport.setAttribute("aria-label","Transporte de pista "+(i+1));
+        const control=(key,label,aria,action)=>{
+          const button=document.createElement("button");button.type="button";button.className="btn-action loop-"+key;
+          button.dataset["loop"+key[0].toUpperCase()+key.slice(1)]=String(i);button.textContent=label;
+          button.setAttribute("aria-label",aria+" pista "+(i+1));button.onclick=async()=>{
+            try{await action();}catch(e){this.say(e.message || "No se pudo completar.");}
+          };transport.append(button);
+        };
+        control("play","▶ Play","Reproducir",()=>this.playSlot(i));
+        control("stop","■ Stop","Detener",()=>this.stopSlot(i));
+        control("mute","Mute","Mute",()=>this.muteSlot(i));
+        row.append(transport);
+      }
+      const sources=document.createElement("div");sources.className="loop-source-actions";
+      sources.append(this.recordButton(i));row.append(sources);
       const options = document.createElement("details");
       options.dataset.loopOptions=String(i);
       options.open=openDecks.has(String(i));
-      const summary=document.createElement("summary");summary.textContent=clip?"Mezclar y editar":"Más opciones";
+      const summary=document.createElement("summary");summary.textContent=clip?"Inspector · edición y FX":"Más opciones";
       const advanced=document.createElement("div");advanced.className="loop-advanced";options.append(summary,advanced);
       const add = (title,action,parent=advanced) => {
         const btn = document.createElement("button");
@@ -488,7 +559,7 @@ class FoZClipLooper {
         finally { input.value=""; }
       };
       row.append(input);
-      add("Importar audio", () => input.click(),row);
+      add("Importar audio", () => input.click(),sources);
       add("Cargar break", async () => {
         const project=this.project;
         this.say("Preparando break…");
@@ -526,13 +597,13 @@ class FoZClipLooper {
         fxSelect.value=clip.fx || "clean";
         fxSelect.onchange=async () => { clip.fx=fxSelect.value; await this.persist(); };
         fxLabel.append(fxSelect); advanced.append(fxLabel);
-        add(clip.muted?"Activar":"Silenciar",async () => { clip.muted=!clip.muted; if(clip.muted)this.halt(i); await this.persist(); });
-        add("Quitar",async () => { this.halt(i); this.slots[i]=null; await this.persist(); });
+        add("Quitar",async () => { this.halt(i); this.stoppedSlots.delete(i); this.slots[i]=null; await this.persist(); });
       }
       row.append(options);
       host.append(row);
     }
     this.updateRecordButtons();
+    this.updateDeckStates();
   }
 }
 window.fozClipLooper = new FoZClipLooper();

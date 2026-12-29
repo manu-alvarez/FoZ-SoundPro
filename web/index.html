@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FoZ SoundPro — Beatmaker AI Studio v1.9.0</title>
+  <title>FoZ SoundPro — Beatmaker AI Studio v1.10.0</title>
   <meta name="description" content="Estación modular de producción musical digital asistida por IA para Rap, Hip Hop, Trap y música electrónica. Kit de 16 voces, Trackpad FX, grabación con beat y bases importadas.">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0a0b10">
@@ -31,7 +31,7 @@
   <meta name="twitter:image" content="https://manu-alvarez.github.io/FoZ-SoundPro/icons/icon-512.png">
 
   <link rel="stylesheet" href="css/style.css?v=1.7.1">
-  <link rel="stylesheet" href="css/workspace.css?v=1.9.0">
+  <link rel="stylesheet" href="css/workspace.css?v=1.10.0">
 </head>
 <body class="studio-app">
 
@@ -191,6 +191,12 @@
           </div>
           <div class="studio-project-label" id="studio-current-project" aria-live="polite"></div>
         </div>
+        <section class="studio-demo" aria-label="Demostración editable de FoZ">
+          <div class="demo-intro"><span class="demo-kicker">STUDIO SESSION · 0 €</span><strong>De una idea a una mezcla</strong><p>Un beat original y un loop de fábrica. Edítalos, mezcla y exporta sin configurar IA.</p></div>
+          <div class="demo-main-actions"><button id="btn-demo-load" type="button" class="btn-action demo-primary">Abrir demo editable</button><button id="btn-demo-restore" type="button" class="btn-action" hidden>Volver a mi proyecto</button></div>
+          <div id="demo-steps" class="demo-steps" hidden><button type="button" id="btn-demo-play">01 · Play</button><button type="button" data-demo-nav="tab-looper">02 · Looper</button><button type="button" data-demo-nav="tab-mixer">03 · Mezcla</button><button type="button" id="btn-demo-export">04 · WAV</button></div>
+          <small id="demo-status" role="status">Tu proyecto actual queda respaldado en este navegador para volver a él.</small>
+        </section>
         <div class="beat-toolbar">
           <details class="studio-disclosure" id="beat-presets"><summary>Estilos y patrón</summary>
             <div class="beat-disclosure-content"><p>Elige un estilo de partida o limpia el patrón actual.</p>
@@ -618,7 +624,7 @@
         <div class="panel-header">
           <div class="panel-title-area">
             <h2 class="panel-title">Looper · 12 pistas</h2>
-            <p class="panel-description">Graba en una pista, pulsa otra vez y el loop se reproduce.</p>
+            <p class="panel-description">Inicia y detén cada clip sin interrumpir el beat. Edita volumen, compases y FX en su inspector.</p>
           </div>
         </div>
         <details class="studio-disclosure looper-library-drawer"><summary>Biblioteca de loops</summary><div class="beat-disclosure-content"><div class="recorded-kit-picker">
@@ -627,7 +633,7 @@
           <button type="button" class="btn-action" id="looper-listen">▶ Escuchar loop</button>
           <button type="button" class="btn-action" id="looper-preview-stop">■ Parar escucha</button>
           <button type="button" class="btn-action" id="looper-add-first">+ Añadir a pista libre</button>
-        </div><p>También puedes mantener pulsado y soltar. La primera vez pide permiso de micrófono; no se monitoriza por los altavoces. Los clips se guardan por proyecto y salen en el WAV, no en el archivo .foz.</p></div></details>
+        </div><p>También puedes mantener pulsado y soltar. La primera vez pide permiso de micrófono; no se monitoriza por los altavoces. Los clips se guardan por proyecto. El WAV incluye los clips activos (no detenidos ni silenciados); el archivo .foz no contiene audio.</p></div></details>
         <small id="looper-status" class="looper-status" role="status">Graba en una pista o carga un break de fábrica.</small>
         <div id="looper-decks" class="looper-decks"></div>
         <details id="loop-slicer" class="sound-drawer" hidden>
@@ -951,9 +957,9 @@
 
   <!-- Scripts del núcleo (el ORDEN importa: constantes → motor → módulos → app) -->
   <script src="js/local-studio.js?v=1.8.0-public"></script>
-  <script src="js/constants.js?v=1.9.0"></script>
+  <script src="js/constants.js?v=1.10.0"></script>
   <script src="js/studio-mix.js?v=1.7.1"></script>
-  <script src="js/studio-mix-ui.js?v=1.9.0"></script>
+  <script src="js/studio-mix-ui.js?v=1.10.0"></script>
   <script src="js/studio-store.js?v=1.7.1"></script>
   <script src="js/studio-dj.js?v=1.7.1"></script>
   <script src="js/studio-synth.js?v=1.7.1"></script>
@@ -969,16 +975,16 @@
   <script src="js/base-library.js?v=1.7.1"></script>
   <script src="js/rec-studio.js?v=1.7.1"></script>
   <script src="js/ai-assistant.js?v=1.8.1-personal"></script>
-  <script src="js/clip-looper.js?v=1.9.0"></script>
+  <script src="js/clip-looper.js?v=1.10.0"></script>
   <script src="js/sound-library.js?v=1.7.1"></script>
-  <script src="js/app.js?v=1.9.0"></script>
-  <script src="js/workspace.js?v=1.9.0"></script>
+  <script src="js/app.js?v=1.10.0"></script>
+  <script src="js/workspace.js?v=1.10.0"></script>
 
   <!-- Service Worker para soporte offline PWA -->
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=1.9.0', {updateViaCache:'none'}).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=1.10.0', {updateViaCache:'none'}).catch(err => {
           console.log('Service Worker omitido en este entorno:', err.message);
         });
       });

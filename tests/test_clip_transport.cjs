@@ -1,0 +1,63 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../web/js/clip-looper.js'),'utf8');
+function fixture(){
+  const sequencer={isPlaying:false,starts:0,async start(){this.isPlaying=true;this.starts++;}};
+  const window={fozSequencer:sequencer,fozAudioEngine:{panicOn:false}};
+  const doc={querySelectorAll:()=>[]};
+  vm.runInNewContext(source,{window,document:doc});
+  const loop=window.fozClipLooper;
+  const voiceCalls=[];
+  loop.makeVoice=(ctx,dest,c,at)=>{const voice={stops:0,stop(){this.stops++},addEventListener(){}};voiceCalls.push({c,at,voice});return voice;};
+  loop.persist=async()=>{};
+  loop.slots[0]={name:'A',buffer:{},bars:2,gain:.62,muted:false};
+  loop.slots[1]={name:'B',buffer:{},bars:1,gain:.62,muted:false};
+  return {loop,window,sequencer,voiceCalls};
+}
+const audio={ctx:{},channel:()=>({})};
+test('Play and Stop operate on a single clip; global playback continues',async()=>{
+  const {loop,sequencer,voiceCalls}=fixture();
+  assert.equal(loop.deckState(0).key,'ready');
+  await loop.playSlot(0);
+  assert.equal(sequencer.starts,1);
+  assert.equal(loop.deckState(0).key,'queued');
+  loop.scheduleBar(0,120,audio);
+  assert.equal(loop.deckState(0).key,'playing');
+  assert.equal(voiceCalls.length,2);
+  loop.stopSlot(0);
+  assert.equal(loop.deckState(0).key,'stopped');
+  assert.equal(voiceCalls[0].voice.stops,1);
+  assert.equal(voiceCalls[1].voice.stops,0);
+  assert.equal(sequencer.isPlaying,true);
+  loop.scheduleBar(2,120,audio);
+  assert.equal(voiceCalls.length,3);
+  await loop.playSlot(0);
+  assert.equal(sequencer.starts,1);
+  loop.scheduleBar(4,120,audio);
+  assert.equal(voiceCalls.filter(v=>v.c.name==='A').length,2);
+});
+test('Mute and stop are independent; export only includes active slots',async()=>{
+  const {loop,voiceCalls}=fixture();
+  loop.stopSlot(0);
+  await loop.muteSlot(1);
+  assert.equal(loop.deckState(0).key,'stopped');
+  assert.equal(loop.deckState(1).key,'muted');
+  loop.renderOffline({}, {},4,120);
+  assert.equal(voiceCalls.length,0);
+  await loop.playSlot(0);
+  loop.renderOffline({}, {},4,120);
+  assert.deepEqual(voiceCalls.map(v=>v.c.name),['A']);
+  await loop.muteSlot(1);
+  assert.equal(loop.isEnabled(1),true);
+  assert.equal(loop.isEnabled(0),true);
+});
+test('global stop preserves per-clip stop state and mute',async()=>{
+  const {loop,sequencer}=fixture();
+  await loop.playSlot(0);
+  loop.stopSlot(1);sequencer.isPlaying=false;loop.stop();
+  assert.equal(loop.deckState(0).key,'ready');
+  assert.equal(loop.deckState(1).key,'stopped');
+  assert.equal(loop.bar,0);
+});

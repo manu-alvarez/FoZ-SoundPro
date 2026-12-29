@@ -24,6 +24,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 2. Estado local de la aplicación
   let currentProject = projMgr.loadCurrentProject();
+  const demoBackupKey="foz-demo-backup-v1";
+  let demoBackup=null;
+  try {const savedDemo=JSON.parse(localStorage.getItem(demoBackupKey)||"null");if(savedDemo?.project && projMgr.validateProject(savedDemo.project).valid)demoBackup=savedDemo;}catch{/* A demo must never block normal startup. */}
+  const isDemo=()=>Boolean(demoBackup && currentProject.id===demoBackup.demoId);
+  function updateDemoUI(){
+    const load=document.getElementById("btn-demo-load"),restore=document.getElementById("btn-demo-restore"),steps=document.getElementById("demo-steps");
+    if(!load)return;
+    load.hidden=Boolean(demoBackup);restore.hidden=!demoBackup;steps.hidden=!isDemo();
+    if(demoBackup&&!isDemo()) document.getElementById("demo-status").textContent="Tu proyecto anterior sigue respaldado; puedes recuperarlo aquí.";
+  }
   seq.setProject(currentProject);
   window.fozClipLooper?.mount();
   trackpad.setProject(currentProject);
@@ -379,6 +389,7 @@ document.addEventListener("DOMContentLoaded", () => {
       footerProjectName.textContent = `Proyecto: ${currentProject.name}`;
     }
     document.getElementById("studio-current-project").textContent = currentProject.name;
+    updateDemoUI();
     syncTrackInspector();
     if (activeId && activeId.startsWith("step-")) document.getElementById(activeId)?.focus({preventScroll:true});
     window.dispatchEvent(new Event("foz-sequencer-layout"));
@@ -516,7 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btnPlayPause.setAttribute("aria-label","Pausar");
       btnPlayPause.querySelector(".transport-icon").textContent = "⏸";
       // La base activa arranca con el transporte
-      if (baseLib.getActive() && !baseLib.playing) {
+      if (!isDemo() && baseLib.getActive() && !baseLib.playing) {
         baseLib.startLive().catch((err) => showToast(err.message));
       }
     } else {
@@ -526,6 +537,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btnPlayPause.querySelector(".transport-icon").textContent = "▶";
       baseLib.stopLive();
     }
+    window.fozClipLooper?.updateDeckStates();
   };
 
   // Hook: BPM cambia → eco del trackpad sincronizado (corchea musical)
@@ -754,13 +766,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const looper = window.fozClipLooper;
       await looper?.prepare(audio.ctx);
       const patternBars = Math.max(1, currentProject.stepsCount / 16);
-      const clipBars = Math.max(1,...(looper?.slots || []).filter(c=>c && !c.muted).map(c=>c.bars));
+      const clipBars = Math.max(1,...(looper?.slots || []).map((clip,index)=>looper.isEnabled(index)?clip.bars:0));
       const bars = Math.max(patternBars, Math.ceil(clipBars/patternBars));
       const include=id=>document.getElementById("wav-"+id)?.checked!==false;
       const opts={
         beat:include("beat"), synth:include("synth"), studioMix:include("master"),
         looper:include("loop")?looper:null,
-        backing:include("base")?baseLib.exportParams():null,
+        backing:include("base")&&!isDemo()?baseLib.exportParams():null,
         padFx:include("padfx")&&currentProject.padFx?.inExport?buildPadFxForExport():null
       };
       const blob = await audio.exportPatternToWavBlob(currentProject, bars, opts);
@@ -1753,6 +1765,58 @@ document.addEventListener("DOMContentLoaded", () => {
     syncTrackpadUi();
     if (footerProjectName) footerProjectName.textContent = `Proyecto: ${currentProject.name}`;
   }
+
+  const demoStatus=document.getElementById("demo-status");
+  function useDemoProject(next){
+    seq.stop();baseLib.stopLive();currentProject=next;
+    seq.setProject(currentProject);trackpad.setProject(currentProject);pads.setProject(currentProject);
+    refreshProjectUI();
+  }
+  document.getElementById("btn-demo-load").onclick=async()=>{
+    const button=document.getElementById("btn-demo-load");
+    if(demoBackup)return;
+    button.disabled=true;
+    try{
+      const demo=projMgr.loadPresetIntoProject("boom_bap_90");
+      demo.name="FoZ · Demo de estudio";
+      const backup={demoId:demo.id,project:projMgr._stripForSerialization(currentProject)};
+      // Do not switch projects unless the previous project can be recovered after reload.
+      localStorage.setItem(demoBackupKey,JSON.stringify(backup));demoBackup=backup;
+      useDemoProject(demo);
+      if(!projMgr.saveCurrentProject(demo))throw new Error("No se pudo guardar la demo; tu proyecto anterior sigue respaldado.");
+      demoStatus.textContent="Demo cargada · preparando loop original…";
+      await audio.init();
+      const looper=window.fozClipLooper;
+      await looper.ready;
+      if(!isDemo()||currentProject!==demo)return;
+      const pack=await looper.factory("boom_bap_x93");
+      if(!isDemo()||currentProject!==demo)return;
+      await looper.replace(0,pack.file,pack.name,pack.bars);
+      if(!isDemo()||currentProject!==demo)return;
+      looper.slots[0].gain=.28;await looper.persist();
+      demoStatus.textContent="Demo lista: pulsa Play, entra en Looper y ajusta la mezcla. Tu proyecto anterior se puede recuperar.";
+    }catch(error){demoStatus.textContent=error.message||"No se pudo cargar el loop de demo. Puedes cargarlo desde Looper.";}
+    finally{button.disabled=false;updateDemoUI();}
+  };
+  document.getElementById("btn-demo-restore").onclick=()=>{
+    if(!demoBackup)return;
+    try{
+      const previous=projMgr.migrateProject(demoBackup.project);
+      if(!projMgr.saveCurrentProject(previous))throw new Error("No se pudo guardar el proyecto anterior; el respaldo permanece intacto.");
+      useDemoProject(previous);
+      localStorage.removeItem(demoBackupKey);demoBackup=null;
+      demoStatus.textContent="Proyecto recuperado. Puedes volver a abrir la demo cuando quieras.";
+      updateDemoUI();
+    }catch(error){demoStatus.textContent=error.message||"Tu respaldo sigue guardado; no se ha eliminado.";}
+  };
+  document.getElementById("btn-demo-play").onclick=()=>{
+    if(isDemo()&&!seq.isPlaying)seq.start().catch(()=>showToast("No se pudo activar el audio."));
+  };
+  document.querySelectorAll("[data-demo-nav]").forEach(button=>button.onclick=()=>{
+    if(isDemo())document.querySelector(`.nav-button[data-tab="${button.dataset.demoNav}"]`)?.click();
+  });
+  document.getElementById("btn-demo-export").onclick=()=>{if(isDemo())void handleExportWav();};
+  updateDemoUI();
 
   btnSaveProject.addEventListener("click", () => {
     projMgr.saveCurrentProject(currentProject);

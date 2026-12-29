@@ -8,7 +8,7 @@
 
 const FoZConstants = {
   // Identidad
-  APP_VERSION: "1.9.0",
+  APP_VERSION: "1.10.0",
   SCHEMA_VERSION: "1.1.0",
   FORMAT_ID: "foz-soundpro-project",
 

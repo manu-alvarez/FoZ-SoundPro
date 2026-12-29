@@ -35,6 +35,13 @@ bash start_linux.sh
 
 ---
 
+## Studio Session v1.10.0
+
+- **Beats → Abrir demo editable** crea un proyecto separado con un patrón y un loop originales de fábrica, sin IA ni material externo. El proyecto anterior queda respaldado localmente y **Volver a mi proyecto** lo recupera. No incorpora bases personales al transporte o al WAV de la demostración. La copia de respaldo contiene los metadatos de proyecto; las muestras y clips mantienen su almacenamiento existente por ID.
+- **Looper:** cada clip cargado muestra Play, Stop, Mute y su estado. Stop detiene solo esa pista y la excluye del WAV en la sesión; Play la vuelve a armar en el siguiente compás o inicia el transporte. Mute se conserva con el proyecto; la pausa individual no modifica el esquema de archivos. Importación, grabación, ajustes, FX y cortador continúan en el inspector.
+- **Mezcla:** ocho canales ordenados en 8, 4 o 2 columnas según el espacio disponible, medidores en dBFS de −60 a 0 y faders táctiles; mute, solo, EQ y mastering existentes se conservan. La exportación WAV incluye los clips activos.
+- Los proveedores de IA, archivos de audio, motor Web Audio y formatos `.foz`, WAV y MIDI no han cambiado; la demostración no consume cuotas de IA.
+
 ## Estudio compacto v1.9.0
 
 - **Beats**, **Looper**, **Mezcla** e **IA** son los cuatro accesos principales en escritorio y móvil. Proyectos y las herramientas especializadas se encuentran en los menús Instrumentos, Audio y grabación, Configuración; en móvil, pulsa **Más**.

@@ -46,13 +46,19 @@
         if(!document.getElementById("tab-dj")&&id.startsWith("deck"))continue;
         if(!document.getElementById("tab-synth")&&id==="synth")continue;
         const c=this.state.channels[id],strip=make("section","","pro-strip");
-        strip.append(make("h3",Mix.channels[id]));
-        const met=make("meter");Object.assign(met,{min:0,max:1,low:.55,high:.85,optimum:.3});
-        met.setAttribute("aria-label","Pico de "+Mix.channels[id]);
-        const label=make("small","Sin señal");strip.append(met,label);
-        this.meters[id]={met,label};
+        strip.dataset.mixChannel=id;
+        const channelHeader=make("div","","mix-channel-heading");
+        channelHeader.append(make("span",String(landing.indexOf(id)+1).padStart(2,"0"),"mix-channel-number"),make("h3",Mix.channels[id]));strip.append(channelHeader);
+        const met=make("meter");Object.assign(met,{min:0,max:60,low:18,high:57,optimum:36,value:0});
+        met.setAttribute("aria-label","Pico de "+Mix.channels[id]+" en dBFS");met.setAttribute("aria-valuetext","Sin señal");
+        const meterBox=make("div","","mix-meter-box"),scale=make("div","","mix-meter-scale");
+        ["−60","−36","−12","0"].forEach(t=>scale.append(make("span",t)));
+        const label=make("small","Pico −∞ dBFS","mix-peak-value"),rms=make("small","RMS −∞ dBFS","mix-rms-value");
+        meterBox.append(met,scale,label,rms);strip.append(meterBox);
+        this.meters[id]={met,label,rms};
         const levels=make("div","","pro-vertical");
-        this.range(levels,"Nivel",0,1.2,.01,c.level,v=>c.level=v,n=>Math.round(n*100)+" %","pro-fader");
+        const fader=this.range(levels,"Nivel",0,1.2,.01,c.level,v=>c.level=v,n=>Math.round(n*100)+" %","pro-fader");
+        fader.setAttribute("aria-label","Nivel de "+Mix.channels[id]);
         strip.append(levels);
         const toggles=make("div","","pro-toggle-row");
         this.toggle(toggles,"Mute",c.mute,v=>c.mute=v);this.toggle(toggles,"Solo",c.solo,v=>c.solo=v);strip.append(toggles);
@@ -190,7 +196,12 @@
       const fmt=n=>n>1e-5?(20*Math.log10(n)).toFixed(1):"−∞";
       for(const [id,ui] of Object.entries(this.meters)){
         const {peak,rms}=engine.studioMix.nodes[id].m.read();
-        ui.met.value=Math.min(1,peak);ui.label.textContent=fmt(peak)+" pico / "+fmt(rms)+" RMS";
+        const peakDb=fmt(peak),rmsDb=fmt(rms),value=peak>1e-5?Math.max(0,Math.min(60,60+20*Math.log10(peak))):0;
+        ui.met.value=value;ui.met.classList.toggle("near-clip",value>=57);
+        const peakText="Pico "+peakDb+" dBFS",rmsText="RMS "+rmsDb+" dBFS";
+        if(ui.label.textContent!==peakText)ui.label.textContent=peakText;
+        if(ui.rms.textContent!==rmsText)ui.rms.textContent=rmsText;
+        ui.met.setAttribute("aria-valuetext",peakText);
       }
       const {peak,rms}=graph.output.read();if(peak>=.965)this.clip=true;
       const [l,r]=graph.stereoMeters;l.read();r.read();

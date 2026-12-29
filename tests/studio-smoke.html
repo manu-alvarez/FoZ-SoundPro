@@ -14,7 +14,7 @@ async function smoke(){
  const old=JSON.parse(JSON.stringify(p));delete old.schemaVersion;
  expect(f.fozProjectManager.migrateProject(old).tracks[0].steps.join()===p.tracks[0].steps.join(),'old .foz lost steps');
  d.querySelector('#nav-btn-mixer').click();
- expect(d.querySelectorAll('input[aria-label="Nivel"]').length>=5,'missing channel faders');
+ expect(d.querySelectorAll('input[aria-label^="Nivel de "]').length>=5,'missing channel faders');
  await audio.init();
  expect(audio.studioMix.nodes.sequencer.input,'live routing');
  const wav=await audio.exportPatternToWavBlob(p,1,{padFx:{filterHz:8000,echoMix:.4,echoTime:.1}});

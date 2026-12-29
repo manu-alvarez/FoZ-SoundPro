@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>FoZ responsive mixer test</title>
+<pre id="result">PENDING</pre><iframe title="FoZ test workspace" src="../web/index.html" width="390" height="760"></iframe>
+<script>
+const frame=document.querySelector('iframe'),out=document.querySelector('#result');
+async function verify(){
+ const d=frame.contentDocument,w=frame.contentWindow,results=[];
+ d.querySelector('#nav-btn-mixer').click();
+ for(const [width,expected] of [[390,2],[850,4],[1440,8]]){
+  frame.width=width;
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const desk=d.querySelector('.pro-strips'),entries=[...desk.querySelectorAll('.pro-strip')];
+  const cols=w.getComputedStyle(desk).gridTemplateColumns.split(' ').length;
+  if(entries.length!==8||cols!==expected)throw Error(`${width}px: ${entries.length} strips, ${cols} columns (expected 8 / ${expected})`);
+  const rowSizes=Object.values(entries.reduce((acc,e)=>{const y=Math.round(e.getBoundingClientRect().top);acc[y]=(acc[y]||0)+1;return acc;},{}));
+  if(rowSizes.some(n=>n!==expected))throw Error(`${width}px: uneven row sizes ${rowSizes}`);
+  if(d.documentElement.scrollWidth>d.documentElement.clientWidth+1)throw Error(`${width}px: page overflows`);
+  results.push(`${width}px: 8 channels / ${cols} columns · rows ${rowSizes.join(',')}`);
+ }
+ out.textContent='PASS\n'+results.join('\n');
+}
+frame.addEventListener('load',()=>verify().catch(e=>{out.textContent='FAIL: '+e.message;}),{once:true});
+</script></html>
